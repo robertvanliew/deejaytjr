@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { REGIONS } from '../../data/regions';
 import Hero from '../../components/Hero.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import BookingLanes from '../../components/BookingLanes.astro';
@@ -38,14 +39,6 @@ const PLACES = [
 ];
 
 /* Region pages chosen from the opportunity map (Oct 2026). */
-const REGIONS = [
-  { name: 'York Region', note: 'Markham, Richmond Hill and Vaughan', href: '/canada/york-region' },
-  { name: 'Oakville', note: 'Oakville, Burlington and Halton', href: '/canada/oakville' },
-  { name: 'Mississauga', note: 'Mississauga, Brampton and Caledon', href: '/canada/mississauga' },
-  { name: 'Niagara', note: 'Winery weddings and retreats', href: '/canada/niagara' },
-  { name: 'Muskoka', note: 'Cottage weddings and resort retreats', href: '/canada/muskoka' },
-  { name: 'Ottawa', note: 'Government, corporate and private events', href: '/canada/ottawa' },
-];
 
 const VENUES = [
   { name: 'Fairmont Royal York', note: 'Ballroom event, 2023', href: '/canada/venues/fairmont-royal-york' },

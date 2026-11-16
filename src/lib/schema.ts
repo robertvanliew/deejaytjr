@@ -55,7 +55,7 @@ export function personNode() {
     },
     knowsAbout: ['Turntablism', 'Scratch DJing', 'DJ battles', 'Open-format DJing', 'Event DJing', 'Hip-hop'],
     email: SITE.email,
-    nationality: SITE.homeCountry,
+    nationality: { '@type': 'Country', name: SITE.homeCountry },
     homeLocation: {
       '@type': 'Place',
       name: `${SITE.homeCity}, ${SITE.homeRegion}, ${SITE.homeCountry}`,
@@ -87,11 +87,9 @@ export function personNode() {
       name: 'University of Toronto',
       sameAs: 'https://www.wikidata.org/wiki/Q180865',
     },
-    memberOf: {
-      '@type': 'OrganizationRole',
-      roleName: 'Branch Manager',
-      memberOf: { '@type': 'Organization', name: 'DMC Canada' },
-    },
+    /* A plain Organization: validators reject the OrganizationRole wrapper
+       here. Her title there is carried by hasOccupation below. */
+    memberOf: { '@type': 'Organization', name: 'DMC Canada' },
     knowsLanguage: 'en',
     subjectOf: PRESS_ARTICLES.map((a) => ({
       '@type': 'NewsArticle',
@@ -102,8 +100,8 @@ export function personNode() {
       publisher: { '@type': 'Organization', name: a.outlet },
     })),
     hasOccupation: ROLES.map((r) => ({
-      '@type': 'Role',
-      roleName: r.title,
+      '@type': 'Occupation',
+      name: r.title,
       description: r.detail,
     })),
     /* Authority records first: they are the strongest signal for entity

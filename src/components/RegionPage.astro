@@ -8,6 +8,7 @@ import AvailabilityForm from './AvailabilityForm.astro';
 import { getEntry } from 'astro:content';
 import { serviceNode, faqNode, breadcrumbNode, videoNode } from '../lib/schema';
 import { SITE } from '../data/site';
+import { REGIONS } from '../data/regions';
 import type { FaqItem } from '../data/faqs';
 import type { PhotoKey } from '../data/photos';
 
@@ -125,6 +126,12 @@ const schema = [
         Also: <a class="inline" href="/corporate-events/holiday-parties">holiday parties</a>,
         <a class="inline" href="/private-events">private events</a> and
         <a class="inline" href="/canada">dates across Canada</a>.
+      </p>
+      <p class="more small muted">
+        Elsewhere in Ontario:
+        {REGIONS.filter((r) => r.href !== `/canada/${p.slug}`).map((r, i) => (
+          <>{i > 0 && ' · '}<a class="inline" href={r.href}>{r.name}</a></>
+        ))}.
       </p>
     </div>
   </section>
