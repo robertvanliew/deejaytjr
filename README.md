@@ -145,6 +145,13 @@ Two traps, both of which bit during the build:
   CSS-drawn arrow depends on — it tiled the arrow across the whole field and
   turned every select into a dark block.
 
+## Photo rights and licensing
+
+- Right-click on a photo or the homepage record opens a card (`src/lib/photoRights.ts`): photographer, "Request a licence", "Copy link". It deters casual saving; it cannot stop a screenshot.
+- `/photo-licensing` states the terms and has the request form. Links to it open the form as a pop-up (`src/lib/licence.ts`). Requests go through `/api/lead` with `kind: 'licence'`, arrive as "[Photo licence] …", and are tracked as `licence_request`, never as a booking lead.
+- The same rights are in the page data (`imageRights` in `src/lib/schema.ts`) and inside every WebP 640px or wider (`src/lib/imageService.ts`).
+- `public/robots.txt` keeps AI training crawlers off the photo files only. Pages stay open to them.
+
 ## Booking pop-up
 
 Every link to `/contact` or `#availability`, and the homepage booking bar, opens
@@ -166,7 +173,7 @@ the picture that zoom in on a detail. An open photo is a history entry, so Back
 closes it, and `src/lib/goBack.ts` returns visitors to the photo or scroll
 position they came from. To add a photo:
 
-1. Register it with alt text (and a credit, if confirmed) in `src/data/photos.ts`.
+1. Register it with alt text in `src/data/photos.ts`, and add its line (photographer, or empty) to `src/data/photoCredits.ts`.
 2. Give it a title, note and facts in `src/data/photoNotes.ts`. `spots` are
    percentages of the picture. Leave out anything nobody has confirmed.
 3. List it in `src/data/photoSets.ts` to put it on `/photos`, in that page's

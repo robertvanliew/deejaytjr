@@ -37,6 +37,12 @@ export interface LeadPayload {
   elapsedMs?: number;
   /** Cloudflare Turnstile token, when the site key is configured. */
   turnstileToken?: string;
+  /** 'licence' marks a photo licence request; absent for bookings and messages. */
+  kind?: string;
+  /** Licence requests: the photograph, its key, and what it is wanted for. */
+  photo?: string;
+  photoKey?: string;
+  use?: string;
   /** Page language: en, pt-br or fr. */
   locale?: string;
   /** Market key from data/markets.json, e.g. "houston". Empty on general pages. */
@@ -88,6 +94,11 @@ export function validate(data: Record<string, string>): Record<string, string> {
     }
   }
 
+  if (data.kind === 'licence') {
+    if (!(data.use ?? '').trim()) errors.use = 'Choose what the photo is for.';
+    if (!(data.message ?? '').trim()) errors.message = 'Tell us where it will appear and for how long.';
+  }
+
   if ((data.message ?? '').length > 5000)
     errors.message = 'That is longer than 5,000 characters. Trim it and send the detail by email.';
 
@@ -100,6 +111,8 @@ export function validate(data: Record<string, string>): Record<string, string> {
  * lead came from a country or city page, otherwise the city they typed.
  */
 export function subjectFor(lead: LeadPayload): string {
+  if (lead.kind === 'licence')
+    return `[Photo licence] ${lead.photo?.trim().slice(0, 120) || 'Photo not named'} \u00b7 ${lead.use?.trim().slice(0, 60)}`;
   const type = EVENT_TYPE_LABELS[lead.eventType] ?? lead.eventType;
   const market = lead.marketName?.trim() || lead.city?.trim() || 'General';
   const when = lead.eventDate?.trim() || 'date TBC';

@@ -23,6 +23,7 @@ export const PAGES: [string, string, string][] = [
   ['Media kit', '/media-kit', 'Audience figures and partnership information.'],
   ['Watch', '/watch', 'Event sets and championship routines.'],
   ['Photos', '/photos', 'Photographs from the DMC World Finals, Bastid’s BBQ, Raptors 905 and more, each with its event, place, year and photographer.'],
+  ['Photo licensing', '/photo-licensing', 'What the photographs may be used for, and how to request a licence.'],
   ['Latest', '/latest', 'Recent news and results.'],
   ['Check availability', '/contact', 'Booking enquiry form; reply within one business day.'],
 ];

@@ -76,7 +76,11 @@ export default defineConfig({
     }),
   ],
   build: { inlineStylesheets: 'auto', format: 'file' },
-  image: { responsiveStyles: true },
+  image: {
+    responsiveStyles: true,
+    /* Sharp, plus credit and licence details inside each photograph. */
+    service: { entrypoint: './src/lib/imageService.ts' },
+  },
   vite: {
     build: { cssMinify: 'lightningcss' },
     /* @keystatic/astro imports astro:env/server, a virtual module only Astro's

@@ -70,6 +70,7 @@ export function photoViewer() {
           <ul class="pv-spots"></ul>
           <dl class="pv-facts"></dl>
           <a class="pv-link"></a>
+          <a class="pv-licence">Request a licence</a>
         </section>
       </div>
       <button class="pv-btn pv-prev" type="button" aria-label="Previous photo">${icon('M15 5l-7 7 7 7')}</button>
@@ -218,6 +219,10 @@ export function photoViewer() {
     link.hidden = !n?.link;
     if (n?.link) { link.href = n.link.href; link.textContent = n.link.label; }
 
+    const ask = q<HTMLAnchorElement>('.pv-licence');
+    ask.href = `/photo-licensing?photo=${s.key}`;
+    ask.dataset.title = n?.title ?? '';
+
     q('[role="status"]').textContent = `Photo ${i + 1} of ${shots.length}. ${n?.title ?? ''}`;
     history.replaceState({ ...history.state, pv: s.key }, '', linkable ? `#${s.key}` : undefined);
 
@@ -301,6 +306,8 @@ export function photoViewer() {
     const key: string | undefined = history.state?.pv;
     if (!has(key)) return shut();
     if (!dlg?.open) return void open(null, key!, false);
+    /* Back out of the licence form: the photo underneath has not changed. */
+    if (shots[i]!.key === key) return;
     i = shots.findIndex((s) => s.key === key);
     show();
   });

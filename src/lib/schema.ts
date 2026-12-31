@@ -33,6 +33,19 @@ const SITE_DESIGNER = {
   url: 'https://www.robertvanliew.com/',
 };
 
+/**
+ * Rights for a photograph. Google flags image data without these four fields,
+ * and shows "Licensable" on results that have a licence page. The page states
+ * terms and takes requests; it does not claim she can grant every licence, so
+ * the notice names no owner and `creator` appears only when it is known.
+ */
+const imageRights = (credit?: string, key?: string) => ({
+  license: `${SITE.url}/photo-licensing`,
+  acquireLicensePage: `${SITE.url}/photo-licensing${key ? `?photo=${key}` : ''}`,
+  copyrightNotice: 'All rights reserved. Permission is required to reuse this photograph.',
+  ...(credit ? { creditText: credit, creator: { '@type': 'Person', name: credit } } : {}),
+});
+
 export function personNode() {
   return {
     '@type': 'Person',
@@ -51,7 +64,7 @@ export function personNode() {
       width: 1200,
       height: 1500,
       caption: 'DEEJAY T-JR. performing',
-      creditText: 'Joanna Foz-Dait',
+      ...imageRights('Joanna Foz-Dait'),
     },
     knowsAbout: ['Turntablism', 'Scratch DJing', 'DJ battles', 'Open-format DJing', 'Event DJing', 'Hip-hop'],
     email: SITE.email,
@@ -156,7 +169,7 @@ export function webPageNode(opts: {
     description: opts.description,
     inLanguage: opts.inLanguage,
     isPartOf: { '@id': WEBSITE_ID },
-    primaryImageOfPage: { '@type': 'ImageObject', url: opts.image },
+    primaryImageOfPage: { '@type': 'ImageObject', url: opts.image, contentUrl: opts.image, ...imageRights() },
     ...(type === 'ProfilePage' ? { mainEntity: personRef() } : { about: personRef() }),
     ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
   };
@@ -227,10 +240,7 @@ export function videoNode(v: {
 }
 
 /**
- * ImageObject for one photograph on /photos. Credit fields appear only when the
- * photographer is confirmed. No `license` is declared: written clearance from
- * the photographers is still outstanding (ASSETS-NEEDED.md), and Google reads
- * that field as an offer to license the picture.
+ * ImageObject for one photograph on /photos, with its rights (imageRights).
  */
 export function imageNode(p: {
   key: string;
@@ -255,7 +265,7 @@ export function imageNode(p: {
     width: p.width,
     height: p.height,
     about: personRef(),
-    ...(p.credit ? { creditText: p.credit, creator: { '@type': 'Person', name: p.credit } } : {}),
+    ...imageRights(p.credit, p.key),
     ...(p.place ? { contentLocation: { '@type': 'Place', name: p.place } } : {}),
     ...(p.year ? { dateCreated: p.year } : {}),
   };

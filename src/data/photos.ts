@@ -13,6 +13,7 @@
  */
 
 import type { ImageMetadata } from 'astro';
+import { PHOTO_CREDITS } from './photoCredits';
 import heroDecks from '../assets/photos/hero-decks.jpg';
 import stageCrowd from '../assets/photos/stage-crowd.jpg';
 import stageWide from '../assets/photos/stage-wide.jpg';
@@ -64,69 +65,52 @@ export type PhotoKey = keyof typeof PHOTOS;
 export interface PhotoEntry {
   src: ImageMetadata;
   alt: string;
-  /**
-   * Photographer, shown wherever the image is shown at size. DMC photography
-   * is Jeff Straw; Bastid's BBQ is Joanna Foz-Dait (client-confirmed, Oct
-   * 2026). Entries without one are from events whose photographer has not been
-   * named yet — see ASSETS-NEEDED.md.
-   */
-  credit?: string;
 }
 
-/** Credit for a photo, if its photographer is known. */
-export const creditFor = (k: PhotoKey): string | undefined => (PHOTOS[k] as PhotoEntry).credit;
+/** Credit for a photo, if its photographer is known. The names are in photoCredits.ts. */
+export const creditFor = (k: PhotoKey): string | undefined => PHOTO_CREDITS[k] || undefined;
 
 export const PHOTOS = {
   'hero-decks': {
     src: heroDecks,
     alt: 'DEEJAY T-JR. in profile at the turntables, both hands on the decks, at the 2024 DMC World Finals in Paris.',
-    credit: 'Jeff Straw',
   },
   'stage-crowd': {
     src: stageCrowd,
     alt: 'DEEJAY T-JR. looks down at two turntables, one hand on the mixer and one on the record, at the 2024 DMC World Finals in Paris.',
-    credit: 'Jeff Straw',
   },
   'stage-wide': {
     src: stageWide,
     alt: 'DEEJAY T-JR. raises one hand with the other on a record, facing the crowd at the 2024 DMC World Finals in Paris.',
-    credit: 'Jeff Straw',
   },
   'dmc-2024-booth': {
     src: dmc2024Booth,
     alt: 'DEEJAY T-JR. plays the turntables beside a film camera and red stage curtain at the 2024 DMC World Finals in Paris.',
-    credit: 'Jeff Straw',
   },
   'dmc-2024-hands': {
     src: dmc2024Hands,
     alt: 'Turntablist DEEJAY T-JR. concentrating with both hands on the decks at the 2024 DMC World Finals in Paris.',
-    credit: 'Jeff Straw',
   },
   'performance-wide': {
     src: performanceWide,
     alt: "DEEJAY T-JR. smiling behind the decks at Bastid's BBQ, an outdoor party in Toronto.",
-    credit: 'Joanna Foz-Dait',
   },
   'club-set': {
     src: clubSet,
     alt: 'Crowd with hands raised in a packed theatre at the 2024 DMC World Finals in Paris, seen from the floor.',
-    credit: 'Jeff Straw',
   },
   /* `event-room` with the sponsor strip along its bottom edge cropped away. */
   'three-peat-hero': {
     src: threePeatHero,
     alt: 'Black and white photograph of DEEJAY T-JR. mid-routine, reaching across two turntables at the 2024 DMC World Finals in Paris.',
-    credit: 'Jeff Straw',
   },
   'event-room': {
     src: eventRoom,
     alt: 'Black and white photograph of DEEJAY T-JR. mid-routine, reaching across two turntables at the 2024 DMC World Finals in Paris.',
-    credit: 'Jeff Straw',
   },
   'bastids-bbq': {
     src: bastidsBbq,
     alt: "DEEJAY T-JR. in a red top behind the turntables at Bastid's BBQ in Toronto.",
-    credit: 'Joanna Foz-Dait',
   },
   'goldie-2019': {
     src: goldie2019,
@@ -139,32 +123,26 @@ export const PHOTOS = {
   'portrait-decks': {
     src: portraitDecks,
     alt: "DEEJAY T-JR. looks down at the record while playing Bastid's BBQ in Toronto.",
-    credit: 'Joanna Foz-Dait',
   },
   'portrait-booth': {
     src: portraitBooth,
     alt: "DEEJAY T-JR. grins with a hand to her headphones while DJing at Bastid's BBQ in Toronto.",
-    credit: 'Joanna Foz-Dait',
   },
   'portrait-close': {
     src: portraitClose,
     alt: "DEEJAY T-JR. smiles at the crowd, one hand on her headphones and one on the record, at Bastid's BBQ in Toronto.",
-    credit: 'Joanna Foz-Dait',
   },
   'portrait-studio': {
     src: portraitStudio,
     alt: 'DEEJAY T-JR. in a blue two-piece with both arms raised, standing in an outdoor courtyard.',
-    credit: 'Joanna Foz-Dait',
   },
   'portrait-side': {
     src: portraitSide,
     alt: "DEEJAY T-JR. mixing under purple stage light at Bastid's BBQ in Toronto.",
-    credit: 'Joanna Foz-Dait',
   },
   'portrait-turntable': {
     src: portraitTurntable,
     alt: "DEEJAY T-JR. laughing behind two turntables, a mixer and a laptop set on flight cases at Bastid's BBQ in Toronto.",
-    credit: 'Joanna Foz-Dait',
   },
   'portrait-vertical': {
     src: portraitVertical,
@@ -190,22 +168,18 @@ export const PHOTOS = {
   'raptors905-purple': {
     src: raptors905Purple,
     alt: 'DEEJAY T-JR. DJing courtside in a Raptors 905 jersey and headset at Paramount Fine Foods Centre, Mississauga.',
-    credit: 'DJ Andre905',
   },
   'raptors905-black': {
     src: raptors905Black,
     alt: 'DEEJAY T-JR. smiling at her laptop behind the Raptors 905 DJ booth at Paramount Fine Foods Centre, Mississauga.',
-    credit: 'DJ Andre905',
   },
   'raptors905-booth': {
     src: raptors905Booth,
     alt: 'DEEJAY T-JR. behind the Raptors 905 DJ booth on the arena floor at Paramount Fine Foods Centre, Mississauga.',
-    credit: 'DJ Andre905',
   },
   'raptors905-jumbotron': {
     src: raptors905Jumbotron,
     alt: "The arena scoreboard reading: Raptors 905 Women's Celebration Game, featuring guest DJ DEEJAY T-JR.",
-    credit: 'DJ Andre905',
   },
   /* 2026 DMC Canadian DJ Championships, The Rec Room Roundhouse, Toronto,
      6 September 2026 — the national final she ran as DMC Canada branch
@@ -219,22 +193,18 @@ export const PHOTOS = {
   'dmc-canada-2026-mic': {
     src: dmcCanada2026Mic,
     alt: 'DEEJAY T-JR. reading from her phone into the microphone between rounds of the 2026 DMC Canadian DJ Championships.',
-    credit: 'Raisedwithfilm',
   },
   'dmc-canada-2026-champion': {
     src: dmcCanada2026Champion,
     alt: 'DEEJAY T-JR. on stage with the 2026 DMC Canadian champion, who holds up the winner’s plaque, in front of the DMC Canada table.',
-    credit: 'Raisedwithfilm',
   },
   'dmc-canada-2026-prize': {
     src: dmcCanada2026Prize,
     alt: 'DEEJAY T-JR. presenting a Pioneer DJ PLX-CRSS12 turntable as a prize at the 2026 DMC Canadian DJ Championships.',
-    credit: 'Raisedwithfilm',
   },
   'dmc-canada-2026-group': {
     src: dmcCanada2026Group,
     alt: 'DEEJAY T-JR. with the judges, competitors and the 2026 champion in front of the Pioneer DJ and AlphaTheta sponsor wall.',
-    credit: 'Raisedwithfilm',
   },
   /* Official DMC World flyers, 40th edition, Tokyo, October 2025. */
   'dmc-world-2025-host-flyer': {
@@ -261,7 +231,6 @@ export const PHOTOS = {
   'dmc-world-2024-jacket': {
     src: dmcWorld2024Jacket,
     alt: 'DEEJAY T-JR. from behind in her DMC World Finals Paris jacket at the 2024 world final.',
-    credit: 'Jeff Straw',
   },
 } as const;
 

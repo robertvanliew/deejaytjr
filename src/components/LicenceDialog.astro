@@ -1,0 +1,74 @@
+---
+import LicenceForm from './LicenceForm.astro';
+import { t } from '../i18n/ui';
+import { RIGHTS } from '../i18n/rights';
+import type { Locale } from '../lib/markets';
+
+/**
+ * Opens over the page from every link to /photo-licensing (lib/licence.ts).
+ * The links keep their real href, so they still work in a new tab or without
+ * JavaScript. Rendered once per page from Base.astro.
+ */
+export interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const s = RIGHTS[locale];
+---
+
+<dialog class="ldlg" aria-labelledby="ldlg-title">
+  <div class="section tan lpanel">
+    <button class="x" type="button" data-close aria-label={t(locale).f.close}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" fill="none" />
+      </svg>
+    </button>
+    <h2 id="ldlg-title" tabindex="-1">{s.title}</h2>
+    <p class="lede">{s.lede}</p>
+    <LicenceForm dialog {locale} />
+  </div>
+</dialog>
+
+<style>
+  .ldlg:not([open]) { display: none; }
+  .ldlg {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  .ldlg::backdrop { background: rgba(9, 8, 8, .82); }
+  .lpanel { position: relative; width: min(720px, 100%); padding: 36px 40px 32px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+  h2 { font-size: clamp(28px, 3vw, 38px); margin: 0 56px 8px 0; }
+  h2:focus { outline: none; }
+  .lede { font-size: 16px; margin-bottom: 22px; max-width: 38em; }
+  .x {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--hairline-on-tan);
+    border-radius: 50%;
+    background: none;
+    color: var(--on-tan);
+    transition: background var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out);
+  }
+  .x:hover { background: var(--on-tan); color: var(--tan-band); }
+  .lpanel .x:focus-visible { border-radius: 50%; }
+  @media (max-width: 700px) {
+    .ldlg { padding: 12px; }
+    .lpanel { padding: 24px 18px 22px; }
+    .x { top: 14px; right: 14px; }
+  }
+  :global(html.licence-open) { overflow: hidden; }
+</style>

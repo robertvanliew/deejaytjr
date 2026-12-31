@@ -7,6 +7,8 @@
     { "source": "/press-kit", "destination": "/press", "permanent": true },
     { "source": "/social", "destination": "/", "permanent": true },
     { "source": "/shop", "destination": "/", "permanent": true },
+    { "source": "/shop/:path*", "destination": "/music", "permanent": true },
+    { "source": "/terms-of-use", "destination": "/terms", "permanent": true },
     { "source": "/cart", "destination": "/", "permanent": true },
     { "source": "/faqs", "destination": "/#faq", "permanent": true },
     { "source": "/shipping-returns", "destination": "/", "permanent": true },

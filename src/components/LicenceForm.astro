@@ -1,0 +1,118 @@
+---
+import { t } from '../i18n/ui';
+import { RIGHTS } from '../i18n/rights';
+import type { Locale } from '../lib/markets';
+
+/**
+ * Photo licence request. On /photo-licensing and in the pop-up on every page
+ * (LicenceDialog.astro). It posts to /api/lead like the other forms, marked
+ * kind=licence so it is labelled as one in the inbox and never counted as a
+ * booking lead. Behaviour is in lib/licence.ts.
+ */
+export interface Props { locale?: Locale; dialog?: boolean }
+const { locale = 'en', dialog = false } = Astro.props;
+const s = RIGHTS[locale];
+const f = t(locale).f;
+const x = dialog ? 'ld' : 'lf';
+---
+
+<div class="lwrap">
+  <form class="lform" novalidate data-errors={JSON.stringify({ ...f.errors, ...s.errors })} data-sending={f.sending} data-fail={f.fail}>
+    <input type="hidden" name="kind" value="licence" />
+    <input type="hidden" name="eventType" value="other" />
+    <input type="hidden" name="locale" value={locale} />
+    <input type="hidden" name="photoKey" value="" />
+    <div class="ts" data-turnstile></div>
+
+    <div class="fields">
+      <p class="field">
+        <label for={`${x}-name`}>{f.name} <span aria-hidden="true">*</span></label>
+        <input id={`${x}-name`} name="name" type="text" autocomplete="name" required aria-describedby={`${x}-e-name`} />
+        <span class="err" id={`${x}-e-name`} data-err="name" role="alert"></span>
+      </p>
+      <p class="field">
+        <label for={`${x}-email`}>{f.email} <span aria-hidden="true">*</span></label>
+        <input id={`${x}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${x}-e-email`} />
+        <span class="err" id={`${x}-e-email`} data-err="email" role="alert"></span>
+      </p>
+      <p class="field">
+        <label for={`${x}-photo`}>{s.photo}</label>
+        <input id={`${x}-photo`} name="photo" type="text" maxlength="200" />
+      </p>
+      <p class="field">
+        <label for={`${x}-use`}>{s.use} <span aria-hidden="true">*</span></label>
+        <select id={`${x}-use`} name="use" required aria-describedby={`${x}-e-use`}>
+          <option value="">{f.select}</option>
+          {Object.entries(s.uses).map(([v, label]) => <option value={v}>{label}</option>)}
+        </select>
+        <span class="err" id={`${x}-e-use`} data-err="use" role="alert"></span>
+      </p>
+      <p class="field wide">
+        <label for={`${x}-message`}>{s.message} <span aria-hidden="true">*</span></label>
+        <textarea id={`${x}-message`} name="message" rows="3" required aria-describedby={`${x}-e-message`}></textarea>
+        <span class="err" id={`${x}-e-message`} data-err="message" role="alert"></span>
+      </p>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for={`${x}-company`}>Company website</label>
+      <input type="text" id={`${x}-company`} name="company_website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit">{s.submit}</button>
+      <span class="small consent">{f.consent}</span>
+    </div>
+    <p class="formerr" role="alert" hidden></p>
+  </form>
+
+  <output class="success" hidden tabindex="-1">
+    <h3>{f.sent}</h3>
+    <p>{s.sentText}</p>
+    {dialog && <button class="btn ghost" type="button" data-close>{f.close}</button>}
+  </output>
+</div>
+
+<style>
+  .hp { display: none !important; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+  .field { margin: 0; max-width: none; display: flex; flex-direction: column; gap: 8px; }
+  .wide { grid-column: 1 / -1; }
+  label { font-size: 13.5px; font-weight: 500; color: var(--on-tan-soft); }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(23, 20, 15, .22);
+    border-radius: 0;
+    background-color: var(--field-on-tan);
+    color: var(--on-tan);
+    font: inherit;
+    font-size: 16px;
+    appearance: none;
+    transition: border-color var(--t-hover) var(--ease-out);
+  }
+  select {
+    padding-right: 40px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--on-tan-soft) 50%), linear-gradient(135deg, var(--on-tan-soft) 50%, transparent 50%);
+    background-position: calc(100% - 19px) calc(50% + 1px), calc(100% - 13px) calc(50% + 1px);
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+  }
+  textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
+  :is(input, select, textarea):hover { border-color: rgba(23, 20, 15, .45); }
+  :is(input, select, textarea):focus { border-color: var(--on-tan); background-color: #fff; outline: 2px solid var(--on-tan); outline-offset: 2px; }
+  [aria-invalid='true'] { border-color: #a33c2e; }
+  .err { font-size: 13px; line-height: 1.2; color: #8c3325; }
+  .err:empty { display: none; }
+  form[data-submitted] .err { display: block; min-height: 1.2em; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 20px; }
+  .consent { max-width: 26em; color: var(--on-tan-soft); }
+  .formerr { margin-top: 18px; padding: 14px 16px; max-width: none; border: 1px solid #a33c2e; background: rgba(163, 60, 46, .1); color: #7d2b20; font-size: 14.5px; }
+  .formerr[hidden] { display: none; }
+  .formerr :global(a) { color: inherit; text-decoration: underline; }
+  .success:not([hidden]) { display: block; }
+  .success:focus { outline: none; }
+  .success h3 { color: var(--on-tan); margin-bottom: 8px; }
+  .success .btn { margin-top: 22px; }
+  @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
+</style>

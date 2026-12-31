@@ -243,3 +243,54 @@ html.pv-open .marquee .track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .pv-zoom, .pv-full { transition: none; }
 }
+
+/* Licence link in the notes, and the card a right-click on a photo opens. */
+.pv-licence {
+  display: block;
+  width: fit-content;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--on-tan-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.pv-licence:hover { color: var(--on-tan); text-decoration-thickness: 2px; }
+
+.rights {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(270px, calc(100vw - 24px));
+  padding: 16px 16px 8px;
+  border: 0;
+  background: var(--tan-band);
+  color: var(--on-tan);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.rights-t { font-weight: 600; }
+.rights-c { font-size: 13.5px; color: var(--on-tan-soft); }
+.rights-a, .rights-b {
+  display: flex;
+  align-items: center;
+  width: calc(100% + 32px);
+  min-height: 44px;
+  margin-inline: -16px;
+  padding: 0 16px;
+  border: 0;
+  border-top: 1px solid var(--hairline-on-tan);
+  background: none;
+  color: var(--on-tan);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+}
+.rights-a { margin-top: 14px; }
+.rights :is(.rights-a, .rights-b):hover { background: var(--tan-hover); }
+.rights :is(.rights-a, .rights-b):focus-visible { outline: 2px solid var(--on-tan); outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rights { animation: rights-in 160ms var(--ease-out); }
+}
+@keyframes rights-in { from { opacity: 0; transform: translateY(6px); } }

@@ -2,6 +2,11 @@
 # Section 9 of the developer brief: allow all major crawlers, including the
 # AI crawlers, because correct entity description in AI answers is a stated
 # success metric for this site.
+#
+# Pages are open to every crawler. Photographs are not open to the ones that
+# train AI models, matching the terms of use: permission is needed for that.
+# Search and answer crawlers (Googlebot, OAI-SearchBot, ChatGPT-User,
+# PerplexityBot) still see everything.
 
 User-agent: *
 Allow: /
@@ -11,6 +16,8 @@ Disallow: /admin
 
 User-agent: GPTBot
 Allow: /
+Disallow: /_astro/*.webp
+Disallow: /_astro/*.jpg
 
 User-agent: ChatGPT-User
 Allow: /
@@ -20,24 +27,36 @@ Allow: /
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /_astro/*.webp
+Disallow: /_astro/*.jpg
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /_astro/*.webp
+Disallow: /_astro/*.jpg
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /_astro/*.webp
+Disallow: /_astro/*.jpg
 
 User-agent: PerplexityBot
 Allow: /
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /_astro/*.webp
+Disallow: /_astro/*.jpg
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /_astro/*.webp
+Disallow: /_astro/*.jpg
 
 User-agent: CCBot
 Allow: /
+Disallow: /_astro/*.webp
+Disallow: /_astro/*.jpg
 
 Sitemap: https://www.deejaytjr.com/sitemap-index.xml
 Sitemap: https://www.deejaytjr.com/image-sitemap.xml

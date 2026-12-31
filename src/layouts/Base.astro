@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ContactDialog from '../components/ContactDialog.astro';
 import BookingDialog from '../components/BookingDialog.astro';
+import LicenceDialog from '../components/LicenceDialog.astro';
 import { SITE } from '../data/site';
 import { graph, personNode, websiteNode, webPageNode } from '../lib/schema';
 import { LANG_TAG, OG_LOCALE, type Locale } from '../lib/markets';
@@ -144,9 +145,11 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID;
         in-page form and plain mailto links instead. */}
     {locale === 'en' && <ContactDialog />}
     <BookingDialog locale={locale} />
+    <LicenceDialog locale={locale} />
     <script>
       import { initMotion } from '../lib/motion';
-      import { protectImages } from '../lib/protectImages';
+      import { photoRights } from '../lib/photoRights';
+      import { licence } from '../lib/licence';
       import { contactDialog } from '../lib/contactDialog';
       import { photoViewer } from '../lib/photoViewer';
       import { bookingDialog } from '../lib/bookingDialog';
@@ -154,11 +157,12 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID;
       import { recordFirstTouch } from '../lib/firstTouch';
       recordFirstTouch();
       initMotion();
-      protectImages();
+      photoRights();
       contactDialog();
       goBack();
       bookingDialog();
       photoViewer();
+      licence();
     </script>
   </body>
 </html>

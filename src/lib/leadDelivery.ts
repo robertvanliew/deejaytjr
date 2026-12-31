@@ -154,14 +154,20 @@ export type DeliveryResult =
   | { status: 'failed'; failed: string[] };
 
 /** Notify management, send the acknowledgement and log the lead. */
-export async function deliverLead(lead: LeadPayload, opts: { subject?: string } = {}): Promise<DeliveryResult> {
+export async function deliverLead(input: LeadPayload, opts: { subject?: string } = {}): Promise<DeliveryResult> {
   const to = env('LEAD_TO_EMAIL') || 'mgmt@deejaytjr.com';
-  const subject = opts.subject ?? subjectFor(lead);
+  const licence = input.kind === 'licence';
+  const subject = opts.subject ?? subjectFor(input);
+  /* Formspree and the lead log have no photo columns, so for a licence request
+     those details lead the message. */
+  const lead: LeadPayload = licence
+    ? { ...input, message: `PHOTO LICENCE REQUEST\nPhoto: ${input.photo || 'not named'}\nUse: ${input.use}\n\n${input.message ?? ''}` }
+    : input;
 
   /* allSettled, not all: a failed auto-reply or a full Airtable base must not
      cost us the notification to management. */
   const results = await Promise.allSettled([
-    sendEmail({ to, subject, html: internalEmail(lead), replyTo: lead.email }),
+    sendEmail({ to, subject, html: internalEmail(input), replyTo: lead.email }),
     sendToFormspree(lead, subject),
     logToAirtable(lead),
     /**
@@ -173,7 +179,7 @@ export async function deliverLead(lead: LeadPayload, opts: { subject?: string } 
      */
     sendEmail({
       to: lead.email,
-      subject: 'We have your booking request · DEEJAY T-JR.',
+      subject: `We have your ${licence ? 'photo licence' : 'booking'} request · DEEJAY T-JR.`,
       html: autoReply(lead, to),
       text: autoReplyText(lead, to),
       replyTo: to,

@@ -30,7 +30,7 @@ so it is probably the same Bastid's BBQ and Joanna Foz-Dait's — confirm and cr
 
 **Credits (Oct 2026).** DMC photography is **Jeff Straw**; Bastid's BBQ is
 **Joanna Foz-Dait** — both client-confirmed and now set per image in
-`src/data/photos.ts`, which feeds the press gallery and the lightbox caption
+`src/data/photoCredits.ts`, which feeds the press gallery and the lightbox caption
 together. Still uncredited: `early-set`, `portrait-vertical` (red outfit,
 outdoor — a different event, or a different year of the BBQ?) and
 `goldie-2019`. Name the photographer for each and it appears everywhere at once.
@@ -116,7 +116,7 @@ the night. Videos carry a `start` field in seconds, honoured by the player and
 by the `VideoObject` schema, so nobody lands at 0:00 of a six-hour broadcast.
 
 **A credential the site did not have.** The footage shows she competed at the
-**2024 Technics DMC World Finals in Paris**, not only the 2023 Finals in London.
+**2024 Technics DMC World Finals in Paris**, not only the 2023 Finals in San Francisco.
 That is now in the awards list, sourced to DMC World's stream. Her 2024 placing
 is unknown — the stream is not a results page. **Send the 2024 result** and it
 goes in beside the 9th from 2023.

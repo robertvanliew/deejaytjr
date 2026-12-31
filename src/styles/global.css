@@ -607,7 +607,7 @@ p + p { margin-top: 1.1em; }
 
 
 /* ---------------------------------------------------------------------------
-   Image download friction
+   Image download friction. The right-click card is lib/photoRights.ts.
    Requested by the client. Worth being clear about what this is: a speed bump,
    not protection. Anyone can still reach the file through devtools, the network
    panel, a screenshot, or by disabling JavaScript — a browser cannot be made to
@@ -615,7 +615,7 @@ p + p { margin-top: 1.1em; }
    save, and nothing beyond that. Real control comes from what is published:
    web-sized renditions here, print originals held by her team.
    --------------------------------------------------------------------------- */
-img {
+img, canvas {
   -webkit-user-drag: none;
   -webkit-touch-callout: none; /* iOS long-press "Save Image" sheet */
   user-select: none;

@@ -34,6 +34,17 @@ const {
 const s = t(locale).f;
 const labels = EVENT_LABELS[locale];
 const x = dialog ? 'd' : 'f';
+
+/* WebMCP: names the form for AI agents that work inside the visitor's browser
+   (Chrome, in trial; other browsers ignore it). There is no auto-submit, so
+   the agent fills the form in and the person sends it. One form per page. */
+const webmcp = dialog
+  ? {}
+  : {
+      toolname: 'request_booking',
+      tooldescription:
+        'Ask DEEJAY T-JR.’s management for availability and a quote for an event. Fill in only what the person has told you; they review it and press send. A reply comes by email within one business day.',
+    };
 ---
 
 <div class="bwrap">
@@ -47,6 +58,7 @@ const x = dialog ? 'd' : 'f';
     data-errors={JSON.stringify(s.errors)}
     data-sending={s.sending}
     data-fail={s.fail}
+    {...webmcp}
   >
     <!-- Anti-spam. Off-screen, aria-hidden and out of the tab order: people
          never meet it; form-filling bots do. -->

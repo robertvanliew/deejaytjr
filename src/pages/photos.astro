@@ -87,7 +87,10 @@ const og = await getImage({ src: PHOTOS['three-peat-hero'].src, width: 1200, hei
                 <figcaption>
                   <b>{n.title}</b>
                   <span>{n.note}</span>
-                  {credit && <span class="credit">Photograph: {credit}</span>}
+                  <span class="credit">
+                    {credit && <>Photograph: {credit}. </>}
+                    <a href={`/photo-licensing?photo=${key}`} data-title={n.title} aria-label={`Request a licence: ${n.title}`}>Request a licence</a>
+                  </span>
                 </figcaption>
               </figure>
             </li>
@@ -135,6 +138,8 @@ const og = await getImage({ src: PHOTOS['three-peat-hero'].src, width: 1200, hei
   .row figcaption { padding: 12px 2px 0; display: grid; gap: 3px; font-size: 14px; line-height: 1.45; color: var(--body); max-width: 40em; }
   .row b { font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: -.015em; color: var(--bone); }
   .row .credit { color: var(--muted); font-size: 13px; }
+  .row .credit a { text-decoration: underline; text-underline-offset: 3px; }
+  .row .credit a:hover { color: var(--tan); }
   @media (hover: hover) { .row :global(.pz:hover img) { transform: scale(1.03); } }
   @media (max-width: 700px) {
     .sethead { grid-template-columns: 1fr; }

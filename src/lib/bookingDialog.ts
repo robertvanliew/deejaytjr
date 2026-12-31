@@ -1,4 +1,5 @@
 import { mountTurnstile } from './turnstile';
+import { track } from '@vercel/analytics';
 
 /**
  * Opens the booking form over the page (BookingDialog.astro).
@@ -59,6 +60,9 @@ export function bookingDialog() {
     dlg.showModal();
     history.pushState({ ...history.state, booking: true }, '');
     dlg.scrollTop = 0;
+    /* Opened against sent is the number that says whether the form loses people. */
+    track('booking_open', { page: location.pathname });
+    (window as any).gtag?.('event', 'booking_open', { page_path: location.pathname });
     mountTurnstile(form.querySelector<HTMLElement>('[data-turnstile]'));
     /* On a phone, focusing a field throws the keyboard over a form nobody has
        seen yet, so the heading takes focus there instead. */

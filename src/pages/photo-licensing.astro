@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import LicenceForm from '../components/LicenceForm.astro';
+import { RIGHTS } from '../i18n/rights';
+import { breadcrumbNode } from '../lib/schema';
+
+/**
+ * The page every photograph points to for its terms: the `license` and
+ * `acquireLicensePage` of the image data (lib/schema.ts), the same two fields
+ * inside the files (lib/imageService.ts), and the link on the right-click card.
+ *
+ * It states terms; it does not promise a licence. Written clearance from the
+ * photographers is still outstanding (ASSETS-NEEDED.md), so nothing here says
+ * the photographs are hers to sell. Keep it in step with /terms.
+ */
+const s = RIGHTS.en;
+---
+
+<Base
+  title="Photo Licensing | DEEJAY T-JR."
+  description="How to license a photograph of DEEJAY T-JR.: what you can do without asking, what needs permission, and a short form to request a licence."
+  path="/photo-licensing"
+  schema={[breadcrumbNode([{ name: 'Home', path: '/' }, { name: 'Photos', path: '/photos' }, { name: 'Photo licensing', path: '/photo-licensing' }])]}
+>
+  <section class="section tight">
+    <div class="wrap top">
+      <h1>License a photo.</h1>
+      <p class="lede">
+        The photographs on this site are protected by copyright. Ask before you use one, and tell us
+        what it is for.
+      </p>
+      <div class="cols">
+        <div>
+          <h2>Without asking</h2>
+          <ul>
+            <li>Link to any page or <a href="/photos">any photo</a>. Every photo has its own address to share.</li>
+            <li>
+              Use the <a href="/press#photos">press kit photos</a> for a confirmed booking, an event she is
+              performing at, or coverage of her work, with the photographer credited. The
+              <a href="/terms">terms of use</a> have the detail.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2>With a licence</h2>
+          <ul>
+            <li>Advertising, products, merchandise, posters and resale.</li>
+            <li>Anything that suggests she endorses or works with you.</li>
+            <li>AI training or generated likenesses.</li>
+            <li>Anything else that is not listed under “Without asking”.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Who decides</h2>
+          <p>
+            Copyright belongs to each photograph’s owner, which can be the photographer. Where a
+            photographer is known, they are named beside the picture. A request is not a licence:
+            nothing is agreed until you have it in writing.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tan" id="request">
+    <div class="wrap form">
+      <h2>{s.title}</h2>
+      <p class="lede">{s.lede}</p>
+      <LicenceForm />
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 { margin-bottom: 20px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; margin-top: clamp(36px, 5vw, 64px); }
+  .cols > div { border-top: 1px solid var(--hairline); padding-top: 20px; }
+  .cols h2 { font-size: 24px; margin-bottom: 14px; }
+  .cols ul { list-style: none; display: grid; gap: 12px; }
+  .cols :is(li, p) { font-size: 16px; line-height: 1.55; color: var(--body); }
+  .cols a { color: var(--tan); text-decoration: underline; text-underline-offset: 3px; }
+  .form { max-width: 860px; margin-inline: auto; }
+  .form h2 { margin-bottom: 10px; }
+  .form .lede { margin-bottom: 28px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+</style>
