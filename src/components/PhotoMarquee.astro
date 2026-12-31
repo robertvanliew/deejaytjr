@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import Photo from './Photo.astro';
-import { MARQUEE, PHOTOS, type PhotoKey } from '../data/photos';
+import { MARQUEE, PHOTOS, creditFor, type PhotoKey } from '../data/photos';
 
 /**
  * Full-bleed band of her own photography, scrolling horizontally.
@@ -14,7 +14,7 @@ import { MARQUEE, PHOTOS, type PhotoKey } from '../data/photos';
  * keeps going smoothly while the rest of the page is still loading images.
  * The duplicate is aria-hidden so a screen reader hears each photo once.
  *
- * Clicking a photo opens it full size in the shared lightbox rather than
+ * Clicking a photo opens it in the photo viewer (lib/photoViewer.ts) rather than
  * navigating away. The band ships images only a few hundred pixels wide, so a
  * larger rendition is built here and carried on the trigger; blowing the
  * marquee copy up to fill a viewport would just show the compression.
@@ -58,14 +58,15 @@ const full = new Map(
               <button
                 class="pzoom"
                 type="button"
-                data-photo
+                data-photo={key}
                 data-full={full.get(key)!.src}
-                data-w={full.get(key)!.attributes.width ?? full.get(key)!.options.width}
-                data-h={full.get(key)!.attributes.height}
+                data-w={PHOTOS[key].src.width}
+                data-h={PHOTOS[key].src.height}
                 data-alt={PHOTOS[key].alt}
+                data-credit={creditFor(key)}
                 tabindex={copy === 1 ? -1 : undefined}
                 aria-hidden={copy === 1 ? 'true' : undefined}
-                aria-label={`View photograph: ${PHOTOS[key].alt}`}
+                aria-label={`Open photo: ${PHOTOS[key].alt}`}
               >
                 <Photo
                   name={key}
@@ -84,7 +85,7 @@ const full = new Map(
 </section>
 
 <script>
-  /* The lightbox itself is wired globally in Base. What the band needs of
+  /* The viewer itself is wired globally in Base. What the band needs of
      its own is a pause on touch: without hover there is nothing to stop the
      photos sliding out from under a fingertip, and a tap on a moving target
      mostly misses. Held for a few seconds, then it resumes. */
@@ -166,11 +167,10 @@ const full = new Map(
     .run .pzoom:hover :global(img) { filter: grayscale(0%) contrast(1.04) brightness(1); }
   }
   /* Also pause for keyboard users tabbing through, and while a photo is open
-     in the lightbox — the band must not slide out from under the tile the
+     in the viewer — the band must not slide out from under the tile the
      panel is going to morph back into. */
   .marquee:focus-within .track { animation-play-state: paused; }
   .marquee.held .track { animation-play-state: paused; }
-  :global(.vbox-open) .track { animation-play-state: paused; }
   .run .pzoom:focus-visible :global(img) { filter: grayscale(0%) contrast(1.04) brightness(1); }
   .run .pzoom:focus-visible { outline: 2px solid var(--tan); outline-offset: -2px; }
 

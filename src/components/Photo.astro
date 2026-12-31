@@ -6,14 +6,14 @@ import { PHOTOS, creditFor, type PhotoKey } from '../data/photos';
  * Every photograph on the site goes through here, which is what makes two
  * things true everywhere at once: the responsive srcset and format work from
  * the image pipeline, and — unless a caller opts out — a click opens the
- * picture full size in the shared lightbox.
+ * picture in the viewer (lib/photoViewer.ts), with next, previous and notes.
  *
  * `zoom` is on by default and off in exactly two places: the hero, where the
  * image is a backdrop behind the headline rather than something to inspect,
  * and the marquee, which supplies its own trigger. Anything new that uses
  * this component is zoomable without anyone remembering to make it so.
  *
- * The lightbox needs a larger rendition than the page does, so one is built
+ * The viewer needs a larger rendition than the page does, so one is built
  * at 1800px and carried on the trigger. Nothing downloads it until a click.
  */
 export interface Props {
@@ -59,13 +59,13 @@ const full = zoom ? await getImage({ src: photo.src, width: 1800, format: 'webp'
     <button
       class="pz"
       type="button"
-      data-photo
+      data-photo={name}
       data-full={full.src}
-      data-w={full.attributes.width ?? full.options.width}
-      data-h={full.attributes.height}
+      data-w={photo.src.width}
+      data-h={photo.src.height}
       data-alt={photo.alt}
-      data-meta={credit ? `Photograph: ${credit}` : undefined}
-      aria-label={`View photograph: ${photo.alt}`}
+      data-credit={credit}
+      aria-label={`Open photo: ${text || photo.alt}`}
     >
       <Image
         src={photo.src}

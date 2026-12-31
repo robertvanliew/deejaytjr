@@ -40,3 +40,4 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://www.deejaytjr.com/sitemap-index.xml
+Sitemap: https://www.deejaytjr.com/image-sitemap.xml

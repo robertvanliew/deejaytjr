@@ -136,6 +136,7 @@ const PAGE_TYPES: Record<string, string> = {
   '/watch': 'CollectionPage',
   '/press': 'CollectionPage',
   '/latest': 'CollectionPage',
+  '/photos': 'ImageGallery',
 };
 export function webPageNode(opts: {
   path: string;
@@ -222,6 +223,41 @@ export function videoNode(v: {
     ...(v.duration ? { duration: v.duration } : {}),
     ...(uploadDate ? { uploadDate } : {}),
     author: personRef(),
+  };
+}
+
+/**
+ * ImageObject for one photograph on /photos. Credit fields appear only when the
+ * photographer is confirmed. No `license` is declared: written clearance from
+ * the photographers is still outstanding (ASSETS-NEEDED.md), and Google reads
+ * that field as an offer to license the picture.
+ */
+export function imageNode(p: {
+  key: string;
+  url: string;
+  width: number;
+  height: number;
+  title: string;
+  alt: string;
+  caption: string;
+  credit?: string;
+  place?: string;
+  year?: string;
+}) {
+  return {
+    '@type': 'ImageObject',
+    '@id': `${SITE.url}/photos#${p.key}`,
+    contentUrl: p.url,
+    url: `${SITE.url}/photos#${p.key}`,
+    name: `${p.title}: ${SITE.name}`,
+    description: p.alt,
+    caption: p.caption,
+    width: p.width,
+    height: p.height,
+    about: personRef(),
+    ...(p.credit ? { creditText: p.credit, creator: { '@type': 'Person', name: p.credit } } : {}),
+    ...(p.place ? { contentLocation: { '@type': 'Place', name: p.place } } : {}),
+    ...(p.year ? { dateCreated: p.year } : {}),
   };
 }
 

@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './photo-viewer.css';
 
 /* ===========================================================================
    Self-hosted fonts.
@@ -13,49 +14,32 @@
    this measured a consistent 0.0218 CLS on every load. With `optional` there is
    no swap to shift anything, and the fallbacks below keep the layout identical
    either way. Latin + Latin Extended only (pt-BR / fr coverage).
-   The Bodoni `opsz` files carry BOTH the optical-size and weight axes, which
-   is what lets `font-optical-sizing: auto` actually do something on display.
+   The display face is the exception and uses `swap`: it is preloaded, and a
+   first visit in Arial would lose the design.
+
+   `TJR Display` is Mona Sans (SIL OFL, licence beside the files) trimmed to
+   one weight (630). The WIDTH axis is kept on purpose: headings can stretch,
+   which is how the homepage draws three titles in a row getting bigger.
    =========================================================================== */
 
 @font-face {
-  font-family: 'Bodoni Moda Variable';
+  font-family: 'TJR Display';
   font-style: normal;
-  font-display: optional;
-  font-weight: 400 900;
-  src: url('/fonts/bodoni-moda-latin-opsz-normal.woff2') format('woff2-variations');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+  font-display: swap;
+  font-weight: 500 700;
+  font-stretch: 75% 125%;
+  src: url('/fonts/tjr-display-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
 }
 @font-face {
-  font-family: 'Bodoni Moda Variable';
+  font-family: 'TJR Display';
   font-style: normal;
-  font-display: optional;
-  font-weight: 400 900;
-  src: url('/fonts/bodoni-moda-latin-ext-opsz-normal.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Bodoni Moda Variable';
-  font-style: italic;
-  font-display: optional;
-  font-weight: 400 900;
-  src: url('/fonts/bodoni-moda-latin-opsz-italic.woff2') format('woff2-variations');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Bodoni Moda Variable';
-  font-style: italic;
-  font-display: optional;
-  font-weight: 400 900;
-  src: url('/fonts/bodoni-moda-latin-ext-opsz-italic.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
-    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  font-display: swap;
+  font-weight: 500 700;
+  font-stretch: 75% 125%;
+  src: url('/fonts/tjr-display-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E80-1EF9, U+2113;
 }
 @font-face {
   font-family: 'Geist Variable';
@@ -81,8 +65,7 @@
 /* ---------------------------------------------------------------------------
    Metrics-matched fallbacks.
 
-   Geist renders 4.5% wider than Arial and Bodoni Moda 5.9% narrower than
-   Georgia. Without correcting for that, the moment the real fonts arrive every
+   Geist and the display face both render wider than Arial. Without correcting for that, the moment the real fonts arrive every
    line re-measures and the layout moves — it showed up as an intermittent 0.026
    CLS in the nav, where the links row and the CTA jumped sideways.
 
@@ -102,9 +85,9 @@
   size-adjust: 104.53%;
 }
 @font-face {
-  font-family: 'Bodoni Fallback';
-  src: local('Georgia'), local('Times New Roman'), local('Liberation Serif');
-  size-adjust: 94.09%;
+  font-family: 'TJR Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 104%;
 }
 
 /* ===========================================================================
@@ -129,6 +112,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* No italics are shipped, and a slanted upright is not an italic. */
+  font-synthesis-style: none;
   overflow-x: hidden;
 }
 
@@ -153,18 +138,18 @@ a, button, summary, [role='tab'], label[for] { cursor: pointer; }
 h1, h2, h3, h4 {
   font-family: var(--serif);
   font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -.01em;
-  font-optical-sizing: auto;
+  font-stretch: 108%;
+  line-height: 1.04;
+  letter-spacing: -.028em;
   text-wrap: balance;
   color: var(--bone);
 }
-h1 { font-size: var(--h1); font-weight: 700; letter-spacing: -.025em; }
+h1 { font-size: var(--h1); font-weight: 650; letter-spacing: -.036em; line-height: .98; }
 h2 { font-size: var(--h2); margin-bottom: .35em; }
 h3 { font-size: var(--h3); }
 h4 { font-size: 20px; }
 
-h1 em, h2 em, h3 em { font-style: italic; font-weight: 600; color: var(--tan); }
+h1 em, h2 em, h3 em { font-style: normal; color: var(--tan); }
 
 p { max-width: 34em; }
 p + p { margin-top: 1.1em; }

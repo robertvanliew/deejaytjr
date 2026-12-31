@@ -69,17 +69,36 @@ that:
 
 `src/styles/tokens.css` records the measured contrast ratio for every pair.
 
-**2. Body typeface — Inter replaced with Geist.**
-Brief section 5 specifies Inter. Geist is the same class of neutral grotesk with
-more character in the numerals and lowercase, and it is 40% smaller on the wire
-(29KB vs 48KB for the latin subset). Bodoni Moda is unchanged for display. To
-revert, swap `--sans` in `tokens.css` and the two `@font-face` blocks.
+**2. Typefaces — Inter replaced with Geist, Bodoni Moda with TJR Display.**
+Brief section 5 specifies Inter and Bodoni Moda. Body text is Geist. Since
+December 2026 headings are `TJR Display`: Mona Sans (SIL OFL, licence in
+`public/fonts/`) trimmed to one weight with its width axis kept, 48KB. Headings
+can stretch, which the homepage uses to set "Then again. Then again." wider each
+time. To revert, change `--display` in `tokens.css` and the `@font-face` blocks.
 
 **3. Motion — the brief forbids it; the client asked for it.**
 Brief section 5 says "None on load. No scroll-reveal animations." The client
 subsequently asked for an interactive site, which supersedes that line. What was
 added is listed under "Motion" below. It is all vanilla, it costs ~3KB, and
 `prefers-reduced-motion` disables every part of it.
+
+## The homepage record
+
+`ThreePeat.astro`, with `lib/threePeat.ts` (behaviour) and `lib/vinyl.ts` (the
+WebGL2 drawing). The record is modelled on the clear vinyl in her winning videos
+and controls them: turn it to scrub (one turn is 12 seconds), tap a groove to
+drop the needle, or use the arrow keys, Home, End and Space.
+
+- The videos are her own YouTube uploads. Nothing is requested from YouTube's
+  player until a visitor interacts.
+- Preview at `localhost`, not `127.0.0.1`: YouTube refuses these videos on a bare
+  IP address (error 150).
+- Automated browsers cannot start these videos part-way through, so check
+  needle drops by hand.
+- No WebGL shows a CSS record, no YouTube shows a message and a link, and reduced
+  motion stops the spin.
+
+The hero form hands `type`, `date` and `city` to `/contact`, which fills them in.
 
 ## Architecture
 
@@ -126,11 +145,35 @@ Two traps, both of which bit during the build:
   CSS-drawn arrow depends on — it tiled the arrow across the whole field and
   turned every select into a dark block.
 
+## Booking pop-up
+
+Every link to `/contact` or `#availability`, and the homepage booking bar, opens
+the booking form over the page (`BookingDialog.astro`, `src/lib/bookingDialog.ts`).
+The links keep their real `href`, so they still work without JavaScript or in a
+new tab. The form is one component, `BookingForm.astro`, shared with the section
+at the foot of each page; the pop-up picks up that page's market, currency,
+event type and language. Back closes it.
+
 ## Photography
 
 21 of the client's own photographs, processed into `src/assets/photos/` and
 registered with alt text in `src/data/photos.ts`. They go through Astro's image
 pipeline, so every tag gets a responsive srcset, WebP, and explicit dimensions.
+
+Clicking any photo opens the viewer (`src/lib/photoViewer.ts`): next and
+previous by button, arrow key or swipe, notes beside the picture, and points on
+the picture that zoom in on a detail. An open photo is a history entry, so Back
+closes it, and `src/lib/goBack.ts` returns visitors to the photo or scroll
+position they came from. To add a photo:
+
+1. Register it with alt text (and a credit, if confirmed) in `src/data/photos.ts`.
+2. Give it a title, note and facts in `src/data/photoNotes.ts`. `spots` are
+   percentages of the picture. Leave out anything nobody has confirmed.
+3. List it in `src/data/photoSets.ts` to put it on `/photos`, in that page's
+   `ImageObject` data and in `/image-sitemap.xml`.
+
+No `license` is declared in the image data until the photographers' written
+clearance is in (`ASSETS-NEEDED.md`).
 
 Real production weight, measured against the built output on a threaded local
 server (median of five runs):
@@ -176,7 +219,7 @@ thread.
 | Nav tuck | all pages | hides on scroll down, returns on scroll up |
 | Hero clip-path unveil | hero image | wipes open from the right on load |
 | Hero rotation | homepage hero | four photographs, 6.5s dwell, 1.4s wipe |
-| Photo marquee | under the hero | 10 photos, seamless loop, pauses on hover |
+| Photo marquee | homepage, above the story | 13 photos, seamless loop, pauses on hover |
 
 The marquee duplicates its track once and translates by exactly `-50%`, which is
 what makes the loop seamless: at the reset frame the second copy sits precisely

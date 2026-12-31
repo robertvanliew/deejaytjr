@@ -20,6 +20,7 @@ import dmc2024Booth from '../assets/photos/dmc-2024-booth.jpg';
 import dmc2024Hands from '../assets/photos/dmc-2024-hands.jpg';
 import performanceWide from '../assets/photos/performance-wide.jpg';
 import clubSet from '../assets/photos/club-set.jpg';
+import threePeatHero from '../assets/photos/three-peat-hero.jpg';
 import eventRoom from '../assets/photos/event-room.jpg';
 import bastidsBbq from '../assets/photos/bastids-bbq.jpg';
 import goldie2019 from '../assets/photos/goldie-2019.jpg';
@@ -52,6 +53,14 @@ import dmcWorld2024Jacket from '../assets/photos/dmc-world-2024-jacket.jpg';
 
 export type PhotoKey = keyof typeof PHOTOS;
 
+/**
+ * Alt text rules: say who, doing what, where and when, in one sentence under
+ * about 150 characters, and only what is true of the picture. The photographs
+ * carrying a "DMC 2024 Finale des Championnats du Monde" strip are the world
+ * final in Paris, whatever their file name suggests. Longer captions and the
+ * look-closer points live in photoNotes.ts.
+ */
+
 export interface PhotoEntry {
   src: ImageMetadata;
   alt: string;
@@ -70,90 +79,96 @@ export const creditFor = (k: PhotoKey): string | undefined => (PHOTOS[k] as Phot
 export const PHOTOS = {
   'hero-decks': {
     src: heroDecks,
-    alt: 'DEEJAY T-JR. at the turntables in profile during a DMC championship set, a crowd of competitors and judges behind her.',
+    alt: 'DEEJAY T-JR. in profile at the turntables, both hands on the decks, at the 2024 DMC World Finals in Paris.',
     credit: 'Jeff Straw',
   },
   'stage-crowd': {
     src: stageCrowd,
-    alt: 'DEEJAY T-JR. performing on a lit stage with the audience visible in front of the booth.',
+    alt: 'DEEJAY T-JR. looks down at two turntables, one hand on the mixer and one on the record, at the 2024 DMC World Finals in Paris.',
     credit: 'Jeff Straw',
   },
   'stage-wide': {
     src: stageWide,
-    alt: 'Wide view of DEEJAY T-JR. behind a DMC-branded booth mid-routine.',
+    alt: 'DEEJAY T-JR. raises one hand with the other on a record, facing the crowd at the 2024 DMC World Finals in Paris.',
     credit: 'Jeff Straw',
   },
   'dmc-2024-booth': {
     src: dmc2024Booth,
-    alt: 'DEEJAY T-JR. at the decks during the 2024 DMC Canada final, a camera operator filming from the right.',
+    alt: 'DEEJAY T-JR. plays the turntables beside a film camera and red stage curtain at the 2024 DMC World Finals in Paris.',
     credit: 'Jeff Straw',
   },
   'dmc-2024-hands': {
     src: dmc2024Hands,
-    alt: "Close view of DEEJAY T-JR.'s hands working the crossfader during a championship routine.",
+    alt: 'Turntablist DEEJAY T-JR. concentrating with both hands on the decks at the 2024 DMC World Finals in Paris.',
     credit: 'Jeff Straw',
   },
   'performance-wide': {
     src: performanceWide,
-    alt: 'DEEJAY T-JR. performing for a full room.',
+    alt: "DEEJAY T-JR. smiling behind the decks at Bastid's BBQ, an outdoor party in Toronto.",
     credit: 'Joanna Foz-Dait',
   },
   'club-set': {
     src: clubSet,
-    alt: 'DEEJAY T-JR. playing a club set under stage lighting.',
+    alt: 'Crowd with hands raised in a packed theatre at the 2024 DMC World Finals in Paris, seen from the floor.',
+    credit: 'Jeff Straw',
+  },
+  /* `event-room` with the sponsor strip along its bottom edge cropped away. */
+  'three-peat-hero': {
+    src: threePeatHero,
+    alt: 'Black and white photograph of DEEJAY T-JR. mid-routine, reaching across two turntables at the 2024 DMC World Finals in Paris.',
     credit: 'Jeff Straw',
   },
   'event-room': {
     src: eventRoom,
-    alt: 'DEEJAY T-JR. playing to a seated event room.',
+    alt: 'Black and white photograph of DEEJAY T-JR. mid-routine, reaching across two turntables at the 2024 DMC World Finals in Paris.',
     credit: 'Jeff Straw',
   },
   'bastids-bbq': {
     src: bastidsBbq,
-    alt: "DEEJAY T-JR. behind the turntables at Bastid's BBQ in Toronto.",
+    alt: "DEEJAY T-JR. in a red top behind the turntables at Bastid's BBQ in Toronto.",
     credit: 'Joanna Foz-Dait',
   },
   'goldie-2019': {
     src: goldie2019,
-    alt: 'DEEJAY T-JR. competing at the 2019 Goldie Awards.',
+    alt: 'DEEJAY T-JR. on stage at the 2019 Goldie Awards, in front of a giant screen showing a DJ mixer.',
   },
   'early-set': {
     src: earlySet,
-    alt: 'DEEJAY T-JR. performing early in her competitive career.',
+    alt: 'DEEJAY T-JR. scratching under teal and red stage lights while a screen behind her shows her hands on the decks.',
   },
   'portrait-decks': {
     src: portraitDecks,
-    alt: 'Portrait of DEEJAY T-JR. at the turntables, looking down at the record.',
+    alt: "DEEJAY T-JR. looks down at the record while playing Bastid's BBQ in Toronto.",
     credit: 'Joanna Foz-Dait',
   },
   'portrait-booth': {
     src: portraitBooth,
-    alt: 'Portrait of DEEJAY T-JR. in the DJ booth mid-set.',
+    alt: "DEEJAY T-JR. grins with a hand to her headphones while DJing at Bastid's BBQ in Toronto.",
     credit: 'Joanna Foz-Dait',
   },
   'portrait-close': {
     src: portraitClose,
-    alt: 'Close portrait of DEEJAY T-JR. performing.',
+    alt: "DEEJAY T-JR. smiles at the crowd, one hand on her headphones and one on the record, at Bastid's BBQ in Toronto.",
     credit: 'Joanna Foz-Dait',
   },
   'portrait-studio': {
     src: portraitStudio,
-    alt: 'Portrait of DEEJAY T-JR. with her equipment.',
+    alt: 'DEEJAY T-JR. in a blue two-piece with both arms raised, standing in an outdoor courtyard.',
     credit: 'Joanna Foz-Dait',
   },
   'portrait-side': {
     src: portraitSide,
-    alt: 'Side portrait of DEEJAY T-JR. at the decks.',
+    alt: "DEEJAY T-JR. mixing under purple stage light at Bastid's BBQ in Toronto.",
     credit: 'Joanna Foz-Dait',
   },
   'portrait-turntable': {
     src: portraitTurntable,
-    alt: 'DEEJAY T-JR. cueing a record on the turntable.',
+    alt: "DEEJAY T-JR. laughing behind two turntables, a mixer and a laptop set on flight cases at Bastid's BBQ in Toronto.",
     credit: 'Joanna Foz-Dait',
   },
   'portrait-vertical': {
     src: portraitVertical,
-    alt: 'Vertical portrait of DEEJAY T-JR. performing.',
+    alt: 'DEEJAY T-JR. in red, laughing and reaching across the mixer at an outdoor daytime DJ set.',
   },
   'proof-2024': {
     src: proof2024,
@@ -174,17 +189,17 @@ export const PHOTOS = {
      (client-confirmed, Oct 2026). */
   'raptors905-purple': {
     src: raptors905Purple,
-    alt: 'DEEJAY T-JR. on the decks courtside in a Raptors 905 jersey, wearing a headset, empty arena seats behind her.',
+    alt: 'DEEJAY T-JR. DJing courtside in a Raptors 905 jersey and headset at Paramount Fine Foods Centre, Mississauga.',
     credit: 'DJ Andre905',
   },
   'raptors905-black': {
     src: raptors905Black,
-    alt: 'DEEJAY T-JR. smiling at her laptop behind the Raptors 905 DJ booth before tip-off.',
+    alt: 'DEEJAY T-JR. smiling at her laptop behind the Raptors 905 DJ booth at Paramount Fine Foods Centre, Mississauga.',
     credit: 'DJ Andre905',
   },
   'raptors905-booth': {
     src: raptors905Booth,
-    alt: 'DEEJAY T-JR. behind the Raptors 905 branded DJ booth on the arena floor at Paramount Fine Foods Centre.',
+    alt: 'DEEJAY T-JR. behind the Raptors 905 DJ booth on the arena floor at Paramount Fine Foods Centre, Mississauga.',
     credit: 'DJ Andre905',
   },
   'raptors905-jumbotron': {

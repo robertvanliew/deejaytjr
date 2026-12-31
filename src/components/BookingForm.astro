@@ -1,0 +1,326 @@
+---
+import { EVENT_TYPES, BUDGET_BANDS } from '../data/site';
+import { t, EVENT_LABELS, budgetLabel } from '../i18n/ui';
+import type { Locale } from '../lib/markets';
+
+/**
+ * The booking form itself: fields, errors and the confirmation. Used twice, in
+ * the section at the foot of a page (AvailabilityForm.astro) and in the pop-up
+ * every "Check availability" button opens (BookingDialog.astro), so the two can
+ * never ask for different things. Behaviour is in lib/bookingForm.ts.
+ */
+export interface Props {
+  defaultType?: string;
+  locale?: Locale;
+  market?: string;
+  marketName?: string;
+  prefillCity?: string;
+  currency?: 'CAD' | 'USD';
+  travel?: boolean;
+  /** The pop-up's copy: its own ids and a shorter message box. */
+  dialog?: boolean;
+}
+const {
+  defaultType = '',
+  locale = 'en',
+  market = '',
+  marketName = '',
+  prefillCity = '',
+  currency = 'CAD',
+  travel = false,
+  dialog = false,
+} = Astro.props;
+
+const s = t(locale).f;
+const labels = EVENT_LABELS[locale];
+const x = dialog ? 'd' : 'f';
+---
+
+<div class="bwrap">
+  <form
+    id={dialog ? undefined : 'booking-form'}
+    class="bform"
+    novalidate
+    data-default-type={defaultType}
+    data-locale={locale}
+    data-currency={currency}
+    data-errors={JSON.stringify(s.errors)}
+    data-sending={s.sending}
+    data-fail={s.fail}
+  >
+    <!-- Anti-spam. Off-screen, aria-hidden and out of the tab order: people
+         never meet it; form-filling bots do. -->
+    <input type="hidden" name="locale" value={locale} />
+    <input type="hidden" name="market" value={market} />
+    <input type="hidden" name="marketName" value={marketName} />
+
+    <div class="ts" data-turnstile></div>
+
+    <div class="fields" data-reveal-group={dialog ? undefined : true}>
+      <p class="field">
+        <label for={`${x}-name`}>{s.name} <span class="req" aria-hidden="true">*</span></label>
+        <input id={`${x}-name`} name="name" type="text" autocomplete="name" required aria-describedby={`${x}-e-name`} />
+        <span class="err" id={`${x}-e-name`} data-err="name" role="alert"></span>
+      </p>
+
+      <p class="field">
+        <label for={`${x}-email`}>{s.email} <span class="req" aria-hidden="true">*</span></label>
+        <input id={`${x}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${x}-e-email`} />
+        <span class="err" id={`${x}-e-email`} data-err="email" role="alert"></span>
+      </p>
+
+      <p class="field">
+        <label for={`${x}-type`}>{s.type} <span class="req" aria-hidden="true">*</span></label>
+        <select id={`${x}-type`} name="eventType" required aria-describedby={`${x}-e-type`}>
+          <option value="">{s.select}</option>
+          {EVENT_TYPES.map((et) => <option value={et.value}>{labels[et.value] ?? et.label}</option>)}
+        </select>
+        <span class="err" id={`${x}-e-type`} data-err="eventType" role="alert"></span>
+      </p>
+
+      <p class="field">
+        <label for={`${x}-date`}>{s.date}</label>
+        <input id={`${x}-date`} name="eventDate" type="date" aria-describedby={`${x}-e-date`} />
+        <span class="err" id={`${x}-e-date`} data-err="eventDate" role="alert"></span>
+      </p>
+
+      <p class="field">
+        <label for={`${x}-city`}>{s.city}</label>
+        <input id={`${x}-city`} name="city" type="text" autocomplete="address-level2" value={prefillCity || undefined} />
+      </p>
+
+      <p class="field">
+        <label for={`${x}-guests`}>{s.guests}</label>
+        <input id={`${x}-guests`} name="guests" type="text" inputmode="numeric" />
+      </p>
+
+      <p class="field">
+        <label for={`${x}-budget`}>{s.budget} ({currency})</label>
+        <select id={`${x}-budget`} name="budget">
+          <option value="">{s.preferNot}</option>
+          {BUDGET_BANDS[currency].map(([lo, hi]) => (
+            <option value={budgetLabel('en', currency, lo, hi)}>{budgetLabel(locale, currency, lo, hi)}</option>
+          ))}
+        </select>
+      </p>
+
+      <p class="field">
+        <label for={`${x}-heard`}>{s.heard}</label>
+        <input id={`${x}-heard`} name="heard" type="text" />
+      </p>
+
+      {
+        travel && (
+          <>
+            <p class="field">
+              <label for={`${x}-other`}>{s.otherCities}</label>
+              <input id={`${x}-other`} name="otherCities" type="text" aria-describedby={`${x}-h-other`} />
+              <span class="hint small muted" id={`${x}-h-other`}>{s.otherCitiesHint}</span>
+            </p>
+            <p class="field">
+              <label for={`${x}-based`}>{s.basedIn}</label>
+              <input id={`${x}-based`} name="basedIn" type="text" aria-describedby={`${x}-h-based`} />
+              <span class="hint small muted" id={`${x}-h-based`}>{s.basedInHint}</span>
+            </p>
+          </>
+        )
+      }
+
+      <p class="field wide">
+        <label for={`${x}-message`}>{s.message}</label>
+        <textarea id={`${x}-message`} name="message" rows={dialog ? 3 : 5}></textarea>
+      </p>
+    </div>
+
+    <!-- Honeypot: after the real fields so screen readers and page text never
+         reach it before "Your name". Hidden, aria-hidden and out of tab order. -->
+    <div class="hp" aria-hidden="true">
+      <label for={`${x}-company`}>Company website</label>
+      <input type="text" id={`${x}-company`} name="company_website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="actions">
+      <span class="magnet" data-magnetic={dialog ? undefined : '0.22'}>
+        <button class="btn" type="submit">{s.submit}</button>
+      </span>
+      <span class="small muted consent">{s.consent}</span>
+    </div>
+
+    <p class="formerr" role="alert" hidden></p>
+  </form>
+
+  <output class="success" hidden tabindex="-1">
+    <h3>{s.sent}</h3>
+    <p class="prose">{s.sentText}</p>
+    {dialog && <button class="btn ghost" type="button" data-close>{s.close}</button>}
+  </output>
+</div>
+
+<style>
+  .hint { display: block; margin-top: 2px; }
+
+  /* On tan, fields lift toward paper rather than sitting flush with the band.
+     A field the same colour as its surroundings relies entirely on its border
+     to be findable, which is a weaker affordance than it needs to be for the
+     one form on the site that has to get filled in. */
+  /* background-COLOR, not the `background` shorthand: the shorthand resets
+     background-position/size/repeat, which the select's CSS-drawn arrow
+     depends on. Using it here tiled the arrow gradient across the whole
+     control and turned every select into a dark block. */
+  :global(.section.tan) :is(input, select, textarea) {
+    background-color: var(--field-on-tan);
+    border-color: rgba(23, 20, 15, .22);
+  }
+  :global(.section.tan) :is(input, select, textarea):hover { border-color: rgba(23, 20, 15, .4); }
+  :global(.section.tan) :is(input, select, textarea):is(:focus, :focus-within) {
+    background-color: #ffffff;
+    border-color: var(--on-tan);
+    outline-color: var(--on-tan);
+  }
+  :global(.section.tan) input[type='date'] { color-scheme: light; }
+  :global(.section.tan) select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--on-tan-soft) 50%),
+      linear-gradient(135deg, var(--on-tan-soft) 50%, transparent 50%);
+    background-position: calc(100% - 19px) calc(50% + 1px), calc(100% - 13px) calc(50% + 1px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+  }
+  :global(.section.tan) .success { border-left-color: var(--on-tan); }
+  :global(.section.tan) .success h3 { color: var(--on-tan); }
+  :global(.section.tan) .formerr {
+    border-color: #a33c2e;
+    background: rgba(163, 60, 46, .1);
+    color: #7d2b20;
+  }
+  :global(.section.tan) .err { color: #8c3325; }
+  :global(.section.tan) [aria-invalid='true'] { border-color: #a33c2e; }
+
+  /* display:none rather than off-screen: copy-paste, reader mode and
+     translation tools then skip it too. Most bots fill fields without
+     applying CSS, so it still catches them; the timing check backs it up. */
+  .hp { display: none !important; }
+
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 24px;
+  }
+  .field { margin: 0; max-width: none; display: flex; flex-direction: column; gap: 8px; }
+  .field.wide { grid-column: 1 / -1; }
+
+  label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .req { color: var(--tan); }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    background: var(--ink);
+    border: 1px solid var(--surface);
+    color: var(--bone);
+    font-size: 16px;
+    padding: 14px 15px;
+    border-radius: 0;
+    appearance: none;
+    transition:
+      border-color var(--t-hover) var(--ease-out),
+      background var(--t-hover) var(--ease-out),
+      box-shadow var(--t-hover) var(--ease-out);
+  }
+  /* Focus reads as the field lifting toward you, not just an outline.
+     `:focus-within` rather than `:focus` or `:focus-visible`: keyboard focus on
+     an <input type="date"> lands on a segment inside the control's shadow tree,
+     so the host matches neither of those even though document.activeElement
+     retargets to it. That left the date field as the one control on the site
+     with no visible focus indicator. */
+  input:is(:focus, :focus-within),
+  select:is(:focus, :focus-within),
+  textarea:is(:focus, :focus-within) {
+    border-color: var(--tan);
+    background: color-mix(in srgb, var(--tan) 4%, var(--ink));
+    outline: 2px solid var(--tan);
+    outline-offset: 2px;
+  }
+  textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+  input:hover, select:hover, textarea:hover { border-color: var(--surface); }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+
+  /* The label lifts to the sand accent while its field has focus, so the eye
+     is told where it is without a colour change large enough to distract. */
+  .field:focus-within label { color: var(--tan); }
+  label { transition: color var(--t-hover) var(--ease-out); }
+
+  /* Native date and select controls are light by default in some browsers. */
+  input[type='date'] { color-scheme: dark; }
+  select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 19px) calc(50% + 1px), calc(100% - 13px) calc(50% + 1px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 40px;
+  }
+
+  [aria-invalid='true'] { border-color: #c2564a; }
+  [aria-invalid='true']:focus { border-color: #d97a6d; background: rgba(194, 86, 74, .06); }
+
+  .err {
+    font-size: 13px;
+    line-height: 1.15;
+    color: #e08b80;
+  }
+  .err:empty { display: none; }
+
+  /* Once the form has been submitted once, reserve the error line on every
+     field. Without this, correcting a field clears its message, the message's
+     space collapses, and everything below it — including the submit button —
+     jumps upward while the visitor is still typing. Reserving only after the
+     first submit keeps the untouched form tight. */
+  form[data-submitted] .err {
+    display: block;
+    min-height: 1.15em;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-top: 28px;
+  }
+  .consent { max-width: 26em; }
+
+  .formerr {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid #52322e;
+    background: rgba(194, 86, 74, 0.08);
+    color: #e08b80;
+    font-size: 14.5px;
+    max-width: none;
+  }
+  .formerr :global(a) { color: var(--tan); text-decoration: underline; }
+
+  /* `display` beats the `hidden` attribute, so this must be scoped or the
+     success state renders on page load. */
+  .success:not([hidden]) {
+    display: block;
+    border-left: 2px solid var(--tan);
+    padding: 4px 0 4px 26px;
+  }
+  .success h3 { color: var(--tan); margin-bottom: 10px; }
+
+  @media (max-width: 560px) {
+    .fields { grid-template-columns: 1fr; }
+  }
+  .success .btn { margin-top: 22px; }
+</style>
+
+<script>
+  import { bookingForms } from '../lib/bookingForm';
+  bookingForms();
+</script>

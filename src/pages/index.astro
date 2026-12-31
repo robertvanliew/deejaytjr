@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
+import HomeHero from '../components/HomeHero.astro';
+import ThreePeat from '../components/ThreePeat.astro';
 import CredentialsStrip from '../components/CredentialsStrip.astro';
-import PhotoMarquee from '../components/PhotoMarquee.astro';
 import ClientMarks from '../components/ClientMarks.astro';
 import SectionHead from '../components/SectionHead.astro';
-import BookingLanes from '../components/BookingLanes.astro';
+import PhotoMarquee from '../components/PhotoMarquee.astro';
+import HomeRooms from '../components/HomeRooms.astro';
 import Story from '../components/Story.astro';
 import Steps from '../components/Steps.astro';
 import VideoGrid from '../components/VideoGrid.astro';
@@ -30,20 +31,9 @@ const audience = [
   path="/"
   schema={[faqNode(HOME_FAQ)]}
 >
-  <Hero
-    seal={{
-      title: 'Three-time DMC Canadian Champion',
-      detail: '2022, 2023 and 2024. The only woman in DMC history to three-peat.',
-    }}
-    headline="Three-time DMC champion <em>turntablist</em>.<br>Available for your&nbsp;event."
-    lede="Canada&rsquo;s most decorated DJ: three consecutive national titles, top nine at the World Finals, and the only woman to have competed at all four majors. She plays clubs and festivals, private events, brand stages and corporate rooms, across North America and internationally."
-    secondary={{ label: 'Watch her play', href: '/watch' }}
-    note="Based in Toronto. Travels worldwide."
-    photos={['hero-decks', 'dmc-2024-booth', 'stage-crowd', 'club-set']}
-  />
-
+  <HomeHero />
+  <ThreePeat />
   <CredentialsStrip />
-  <PhotoMarquee />
   <ClientMarks />
 
   <section class="section tan" id="book">
@@ -52,7 +42,7 @@ const audience = [
         title="Any DJ can play the hits.<br>A champion makes it the night people talk about."
         lede="Four ways she gets booked. Each one is a different room, a different brief and a different set."
       />
-      <BookingLanes />
+      <HomeRooms />
       <p class="small homelinks">
         <a class="tlink" href="/corporate-events/holiday-parties">Holiday parties, booking now <span class="arw" aria-hidden="true">→</span></a>
         <a class="tlink" href="/canada">Dates across Canada <span class="arw" aria-hidden="true">→</span></a>
@@ -60,6 +50,9 @@ const audience = [
       </p>
     </div>
   </section>
+
+  <PhotoMarquee height="clamp(220px, 27vw, 400px)" duration={80} />
+  <p class="wrap allphotos"><a class="tlink" href="/photos">All photographs, with the story behind each one</a></p>
 
   <section class="section panel" id="story">
     <div class="wrap">
@@ -127,5 +120,6 @@ const audience = [
 </Base>
 
 <style>
+  .allphotos { max-width: var(--max); padding-block: 22px; }
   .homelinks { display: flex; flex-wrap: wrap; gap: 14px 32px; margin-top: 32px; }
 </style>

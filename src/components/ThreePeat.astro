@@ -1,0 +1,276 @@
+---
+import { getCollection } from 'astro:content';
+
+/**
+ * The signature section: a clear record, like the ones in the videos, that
+ * works as the transport for her three winning routines. See lib/threePeat.ts.
+ * Without JavaScript the poster and link still open the routine on YouTube.
+ */
+const IDS = ['dlFQkWtPfl4', 'K7pxty2L1Y4', 'gyc6bCMAWmk'];
+const videos = await getCollection('videos');
+
+const seconds = (iso: string) => {
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)!;
+  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+};
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+const NOTES = ['The first title.', 'Back to back.', 'The three-peat.'];
+const routines = IDS.map((id, i) => {
+  const v = videos.find((x) => x.data.youtubeId === id)!.data;
+  return {
+    year: v.date!,
+    id,
+    start: v.start ?? 0,
+    end: seconds(v.duration!),
+    title: v.title,
+    note: NOTES[i]!,
+    poster: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+  };
+});
+const first = routines.length - 1;
+const r = routines[first]!;
+const href = `https://www.youtube.com/watch?v=${r.id}`;
+---
+
+<section class="peat" id="three-peat" data-peat={JSON.stringify(routines)} data-signature="/logo/signature-mask.png">
+  <div class="wrap">
+    <div class="top">
+      <h2>
+        <span>She won in 2022.</span>
+        <span>Then again.</span>
+        <span>Then again.</span>
+      </h2>
+      <p>The only woman in DMC history to win three national titles in a row. These are the three routines that did it.</p>
+    </div>
+
+    <div class="deck">
+      <div class="platter">
+        <div
+          class="record"
+          role="slider"
+          tabindex="0"
+          aria-label={`Position in ${r.title}`}
+          aria-valuemin="0"
+          aria-valuemax={r.end - r.start}
+          aria-valuenow="0"
+          aria-valuetext="0 seconds"
+          aria-describedby="peat-how"
+        >
+          <span class="plain" aria-hidden="true"><i></i></span>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="screen">
+          <a class="poster" href={href} target="_blank" rel="noopener" aria-label={`Play ${r.title}`}>
+            <img src={r.poster} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+          </a>
+        </div>
+
+        <div class="transport">
+          <button class="playbtn" type="button" aria-label="Play">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path class="i-play" d="M8 5v14l11-7z" />
+              <path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" />
+            </svg>
+          </button>
+          <p class="time"><span class="now">0:00</span> <span class="of">of</span> <span class="total">{clock(r.end - r.start)}</span></p>
+          <p class="how" id="peat-how">
+            Turn the record to move through the routine. Tap a groove to drop the needle.
+          </p>
+        </div>
+
+        <div class="years" role="group" aria-label="Choose a winning routine">
+          {routines.map((x, i) => (
+            <button class="year" type="button" aria-pressed={i === first ? 'true' : 'false'}>
+              <b>{x.year}</b>
+              <span>{x.note}</span>
+            </button>
+          ))}
+        </div>
+
+        <p class="note" role="status"></p>
+        <p class="out">
+          <a class="ytlink" href={href} target="_blank" rel="noopener">Watch on YouTube</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The wall she films against: pale, a little warm, light from one side. */
+  .peat {
+    --ground: #dddbd6;
+    --text: #131211;
+    --soft: #4b4843;
+    --line: rgba(19, 18, 17, .16);
+    color: var(--text);
+    background: radial-gradient(110% 90% at 22% 8%, #f0eeea 0%, var(--ground) 52%, #cbc8c2 100%);
+    padding-block: clamp(64px, 8vw, 120px) clamp(64px, 8vw, 116px);
+    overflow: hidden;
+  }
+  .peat ::selection { background: var(--text); color: var(--ground); }
+  .peat :is(a, button, .record):focus-visible { outline-color: var(--text); }
+
+  /* Same words, wider each time. */
+  h2 {
+    color: var(--text);
+    font-size: clamp(30px, 6vw, 88px);
+    line-height: .99;
+    margin: 0;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    gap: 20px clamp(28px, 4.5vw, 72px);
+    align-items: end;
+    margin-bottom: clamp(28px, 3.6vw, 52px);
+  }
+  .top p { font-size: var(--lede); line-height: 1.5; color: var(--soft); max-width: 24em; text-wrap: pretty; }
+  h2 span { display: block; }
+  h2 span:nth-child(1) { font-stretch: 75%; }
+  h2 span:nth-child(2) { font-stretch: 100%; }
+  h2 span:nth-child(3) { font-stretch: 125%; }
+
+  .deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    gap: clamp(28px, 4.5vw, 72px);
+    align-items: center;
+  }
+  .platter { margin-left: calc(var(--pad) * -.8); }
+
+  .record {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    cursor: grab;
+    /* Vertical swipes still scroll the page; sideways ones turn the record. */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .record[data-held] { cursor: grabbing; }
+  .record:focus-visible { outline: 3px solid var(--text); outline-offset: 6px; border-radius: 50%; }
+  .record::before {
+    content: '';
+    position: absolute;
+    inset: 3%;
+    border-radius: 50%;
+    box-shadow: 0 34px 60px -14px rgba(30, 26, 20, .5), 0 8px 18px -4px rgba(30, 26, 20, .3);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Shown until WebGL is up, and for good where it is not available. */
+  .plain {
+    position: absolute;
+    inset: 1.4%;
+    border-radius: 50%;
+    transform: rotate(var(--rot, 0rad));
+    background:
+      radial-gradient(circle, #0e0d0c 0 34.4%, transparent 34.6%),
+      repeating-radial-gradient(circle, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px),
+      conic-gradient(from 20deg, #77777a, #c9c9cb, #7b7b7e, #6a6a6d, #77777a, #c4c4c6, #7b7b7e, #6a6a6d, #77777a);
+  }
+  .plain i {
+    position: absolute;
+    inset: 36%;
+    background: #e9e1d0;
+    -webkit-mask: url('/logo/signature-mask.png') no-repeat center / 90%;
+    mask: url('/logo/signature-mask.png') no-repeat center / 90%;
+  }
+  .record[data-gl] .plain { display: none; }
+
+  .screen { position: relative; aspect-ratio: 16 / 9; background: #0b0b0b; }
+  .screen :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .poster { position: absolute; inset: 0; display: block; overflow: hidden; }
+  .poster img { width: 100%; height: 100%; object-fit: cover; transition: opacity var(--t-ui) var(--ease-out); }
+  .poster:hover img { opacity: .9; }
+  .peat[data-live] .poster { visibility: hidden; }
+
+  .transport {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 0;
+  }
+  .transport p + p { margin: 0; }
+  .playbtn {
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--text);
+    color: #f2ede2;
+    transition: background var(--t-hover) var(--ease-out), transform var(--t-press) var(--ease-out);
+  }
+  .playbtn:hover { background: #3a342b; }
+  .playbtn:active { transform: scale(.95); }
+  .i-pause, .peat[data-playing] .i-play { display: none; }
+  .peat[data-playing] .i-pause { display: inline; }
+  .peat[data-loading] .playbtn { opacity: .55; cursor: progress; }
+  .time { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+  .time .now { font-size: 24px; display: inline-block; min-width: 2.2em; }
+  .time :is(.of, .total) { color: var(--soft); }
+  .how { font-size: 14px; line-height: 1.4; color: var(--soft); max-width: 23em; justify-self: end; }
+
+  .years { display: flex; border-block: 1px solid var(--line); }
+  .year {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: left;
+    background: none;
+    border: 0;
+    padding: 16px 0 14px;
+    color: var(--soft);
+    transition: flex-grow 420ms var(--ease-out), color var(--t-hover) var(--ease-out);
+  }
+  .year b {
+    display: block;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(30px, 3.5vw, 52px);
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-stretch: 75%;
+    transition: font-stretch 420ms var(--ease-out);
+  }
+  .year span { display: block; font-size: 13.5px; margin-top: 7px; }
+  .year:hover { color: var(--text); }
+  .year[aria-pressed='true'] { flex-grow: 1.7; color: var(--text); }
+  .year[aria-pressed='true'] b { font-stretch: 125%; }
+
+  .note { font-size: 14px; color: #7d2b20; margin-top: 12px; }
+  .note:empty { display: none; }
+  .peat[data-loading] .note { color: var(--soft); }
+  .out { margin-top: 18px !important; font-size: 15px; color: var(--soft); }
+  .out a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .top { grid-template-columns: 1fr; }
+    .deck { grid-template-columns: 1fr; gap: 28px; }
+    /* Screen above, record under the thumb. */
+    .side { display: contents; }
+    .screen { order: 1; margin-inline: calc(var(--pad) * -1); }
+    .transport { order: 2; grid-template-columns: auto 1fr; padding: 0; margin-top: -8px; }
+    .how { grid-column: 1 / -1; justify-self: start; }
+    .platter { order: 3; margin: 0 auto; width: min(100%, 520px); }
+    .years { order: 4; }
+    .note { order: 5; margin: 0; }
+    .out { order: 6; margin-top: 0 !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .year, .year b { transition: none; }
+  }
+</style>
+
+<script>
+  import { threePeat } from '../lib/threePeat';
+  threePeat();
+</script>

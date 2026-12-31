@@ -1,0 +1,183 @@
+---
+import Photo from './Photo.astro';
+import { EVENT_TYPES } from '../data/site';
+
+/**
+ * Homepage opening. The photograph is the whole stage, cropped so her hands
+ * stay clear of every piece of type, and the booking question sits directly
+ * under it so it is on the first screen at every size.
+ *
+ * On load the picture arrives as three offset bands that lock into one frame:
+ * three titles, one woman. The full photograph is already painted beneath
+ * them, so the entrance never holds back the largest paint.
+ */
+const WIDTHS = [720, 1100, 1600, 2200];
+---
+
+<section class="opening">
+  <div class="stage">
+    <div class="shot">
+      <Photo name="three-peat-hero" zoom={false} priority widths={WIDTHS} sizes="100vw" class="frame" />
+      {[1, 2, 3].map((n) => (
+        <div class={`band b${n}`} aria-hidden="true">
+          <Photo name="three-peat-hero" zoom={false} priority decorative widths={WIDTHS} sizes="100vw" class="frame" />
+        </div>
+      ))}
+    </div>
+
+    <div class="wrap copy">
+      <h1>Three-time<br />DMC <br class="wide" />champion<br /><em>turntablist</em></h1>
+      <p class="lede">
+        Three consecutive national titles and top nine at the World Finals. She plays clubs,
+        festivals, private events and corporate rooms, worldwide.
+      </p>
+      <a class="tlink" href="#three-peat">Play her winning routines</a>
+    </div>
+  </div>
+
+  <form class="ask" action="/contact#availability" method="get" aria-label="Check availability">
+    <div class="wrap">
+      <p class="f">
+        <label for="h-type">What is the event?</label>
+        <select id="h-type" name="type">
+          <option value="">Choose one</option>
+          {EVENT_TYPES.map((e) => <option value={e.value}>{e.label}</option>)}
+        </select>
+      </p>
+      <p class="f">
+        <label for="h-date">When?</label>
+        <input id="h-date" name="date" type="date" />
+      </p>
+      <p class="f city">
+        <label for="h-city">Where?</label>
+        <input id="h-city" name="city" type="text" placeholder="City" autocomplete="address-level2" />
+      </p>
+      <button class="btn" type="submit">Check availability</button>
+    </div>
+  </form>
+</section>
+
+<style>
+  .opening {
+    height: calc(100svh - var(--nav-h));
+    min-height: 560px;
+    max-height: 1100px;
+    display: flex;
+    flex-direction: column;
+    background: #0b0b0b;
+  }
+  .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; }
+
+  .shot, .band { position: absolute; inset: 0; }
+  .shot :global(.frame) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 82%;
+  }
+  /* Darkens only the side the headline sits on; the light on her is untouched. */
+  .shot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(11, 11, 11, .88) 0%, rgba(11, 11, 11, .74) 30%, transparent 49%);
+  }
+
+  .band { animation: lock 1150ms var(--ease-out) both; }
+  .b1 { clip-path: inset(0 0 66.6% 0); --from: -7%; }
+  .b2 { clip-path: inset(33.3% 0 33.3% 0); --from: 9%; animation-delay: 70ms; }
+  .b3 { clip-path: inset(66.6% 0 0 0); --from: -4%; animation-delay: 140ms; }
+  @keyframes lock {
+    from { transform: translateX(var(--from)); }
+    to { transform: none; }
+  }
+
+  .copy {
+    position: relative;
+    width: 100%;
+    align-self: center;
+    padding-block: 24px;
+  }
+  h1 {
+    font-size: min(clamp(44px, 6.1vw, 100px), 11.2vh);
+    line-height: .94;
+    font-stretch: 112%;
+    text-wrap: nowrap;
+    margin-bottom: clamp(14px, 2.4vh, 24px);
+  }
+  .lede { max-width: 23em; font-size: clamp(16px, 1.25vw, 19px); margin-bottom: clamp(16px, 2.6vh, 28px); }
+
+  .ask { background: var(--tan-band); color: var(--on-tan); flex-shrink: 0; }
+  .ask .wrap {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1.25fr auto;
+    align-items: stretch;
+    gap: 0;
+  }
+  .f {
+    margin: 0;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 16px 24px 14px;
+    border-left: 1px solid var(--hairline-on-tan);
+    transition: background var(--t-hover) var(--ease-out);
+  }
+  .f:first-child { padding-left: 0; border-left: 0; }
+  .f:hover, .f:focus-within { background: var(--tan-hover); }
+  .f label { font-size: 13px; font-weight: 500; color: var(--on-tan-soft); }
+  .f :is(select, input) {
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    appearance: none;
+    background: transparent;
+    color: var(--on-tan);
+    color-scheme: light;
+    font-size: 17px;
+    font-weight: 500;
+    caret-color: var(--on-tan);
+  }
+  .f option { background: #f2eee5; color: #17140f; }
+  .f input::placeholder { color: var(--on-tan-soft); opacity: 1; }
+  .f :is(select, input):is(:focus-visible, :focus-within) { outline: 2px solid var(--on-tan); outline-offset: 3px; }
+  .f select {
+    padding-right: 22px;
+    background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 9px) 55% / 6px 6px no-repeat,
+      linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 3px) 55% / 6px 6px no-repeat;
+  }
+  .ask .btn {
+    background: var(--on-tan);
+    border-color: var(--on-tan);
+    color: #f2ede2;
+    margin: 14px 0 14px 20px;
+    padding-inline: 32px;
+  }
+  .ask .btn:hover { background: var(--on-tan-strong); border-color: var(--on-tan-strong); }
+  .ask .btn:focus-visible { outline-color: var(--on-tan); }
+
+  @media (max-width: 820px) {
+    .opening { height: auto; max-height: none; }
+    .stage { display: block; overflow: visible; }
+    .shot { position: relative; inset: auto; height: min(44svh, 96vw); overflow: hidden; }
+    .shot :global(.frame) { object-position: 57% 100%; }
+    .shot::after { background: linear-gradient(0deg, #0b0b0b 0%, transparent 26%); }
+    .copy { padding-block: 4px 22px; margin-top: -14px; }
+    h1 { font-size: clamp(34px, 10.4vw, 64px); line-height: .98; }
+    .wide { display: none; }
+    .ask .wrap { grid-template-columns: 1fr 1fr; padding-block: 6px 16px; }
+    .f { padding: 12px 14px 10px; }
+    .f:first-child { padding-left: 0; }
+    .f:nth-child(2) { padding-right: 0; }
+    .f.city { grid-column: 1 / -1; padding-inline: 0; border-left: 0; border-top: 1px solid var(--hairline-on-tan); }
+    .ask .btn { grid-column: 1 / -1; margin: 8px 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .band { display: none; }
+  }
+</style>

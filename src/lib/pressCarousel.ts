@@ -290,7 +290,7 @@ async function storyCard(a: DOMStringMap): Promise<Blob> {
   let size = 76;
   let lines: string[];
   do {
-    g.font = `600 ${size}px "Bodoni Moda Variable", "Bodoni Moda", Didot, Georgia, serif`;
+    g.font = `600 ${size}px "TJR Display", Arial, sans-serif`;
     lines = wrap(g, a.title ?? '', W - pad * 2);
     size -= 4;
   } while (lines.length > 5 && size > 44);
@@ -305,7 +305,7 @@ async function storyCard(a: DOMStringMap): Promise<Blob> {
   }
 
   g.fillStyle = '#d5c9b1';
-  g.font = '600 40px "Bodoni Moda Variable", Didot, Georgia, serif';
+  g.font = '600 40px "TJR Display", Arial, sans-serif';
   g.fillText('DEEJAY T-JR.', pad, H - 150);
   g.fillStyle = '#948b7d';
   g.font = '400 30px "Geist Variable", "Geist", system-ui, sans-serif';

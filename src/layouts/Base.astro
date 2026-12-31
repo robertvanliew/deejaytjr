@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ContactDialog from '../components/ContactDialog.astro';
+import BookingDialog from '../components/BookingDialog.astro';
 import { SITE } from '../data/site';
 import { graph, personNode, websiteNode, webPageNode } from '../lib/schema';
 import { LANG_TAG, OG_LOCALE, type Locale } from '../lib/markets';
@@ -69,13 +70,14 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {robotsNoindex && <meta name="robots" content="noindex, nofollow" />}
+    {/* Large previews let Google show her photographs full width. */}
+    <meta name="robots" content={robotsNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
     <!-- Display face used by the h1 on every page. Preloaded to kill the FOUT. -->
     <link
       rel="preload"
-      href="/fonts/bodoni-moda-latin-opsz-normal.woff2"
+      href="/fonts/tjr-display-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -141,17 +143,22 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID;
     {/* The "send a message" modal is English-only; translated pages keep the
         in-page form and plain mailto links instead. */}
     {locale === 'en' && <ContactDialog />}
+    <BookingDialog locale={locale} />
     <script>
       import { initMotion } from '../lib/motion';
       import { protectImages } from '../lib/protectImages';
       import { contactDialog } from '../lib/contactDialog';
-      import { photoLightbox } from '../lib/videoLightbox';
+      import { photoViewer } from '../lib/photoViewer';
+      import { bookingDialog } from '../lib/bookingDialog';
+      import { goBack } from '../lib/goBack';
       import { recordFirstTouch } from '../lib/firstTouch';
       recordFirstTouch();
       initMotion();
       protectImages();
       contactDialog();
-      photoLightbox();
+      goBack();
+      bookingDialog();
+      photoViewer();
     </script>
   </body>
 </html>

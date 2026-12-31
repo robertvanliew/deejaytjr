@@ -22,6 +22,7 @@ export const PAGES: [string, string, string][] = [
   ['Press and EPK', '/press', 'Bios (50, 150 and 400 words), photos, technical rider and coverage.'],
   ['Media kit', '/media-kit', 'Audience figures and partnership information.'],
   ['Watch', '/watch', 'Event sets and championship routines.'],
+  ['Photos', '/photos', 'Photographs from the DMC World Finals, Bastid’s BBQ, Raptors 905 and more, each with its event, place, year and photographer.'],
   ['Latest', '/latest', 'Recent news and results.'],
   ['Check availability', '/contact', 'Booking enquiry form; reply within one business day.'],
 ];

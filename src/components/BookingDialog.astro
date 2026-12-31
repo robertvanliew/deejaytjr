@@ -1,0 +1,89 @@
+---
+import BookingForm from './BookingForm.astro';
+import { t } from '../i18n/ui';
+import type { Locale } from '../lib/markets';
+
+/**
+ * The booking pop-up. Every "Check availability" button opens this over the
+ * page the visitor is on, so asking about a date never costs them their place.
+ *
+ * The links keep their real href (/contact or #availability) and are only
+ * intercepted once lib/bookingDialog.ts runs: without JavaScript, or when
+ * opened in a new tab, they still lead to a form.
+ *
+ * Rendered once per page from Base.astro, in the page's language.
+ */
+export interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const s = t(locale);
+---
+
+<dialog class="bdlg" aria-labelledby="bdlg-title">
+  <div class="section tan panel">
+    <button class="x" type="button" data-close aria-label={s.f.close}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" fill="none" />
+      </svg>
+    </button>
+    <h2 id="bdlg-title" tabindex="-1">{locale === 'en' ? 'Check her availability.' : `${s.checkAvail}.`}</h2>
+    <p class="lede">{s.bookLede}</p>
+    <BookingForm dialog {locale} />
+  </div>
+</dialog>
+
+<style>
+  .bdlg:not([open]) { display: none; }
+  .bdlg {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  .bdlg::backdrop { background: rgba(9, 8, 8, .82); }
+  .panel {
+    position: relative;
+    width: min(820px, 100%);
+    padding: 36px 40px 32px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+  }
+  h2 { font-size: clamp(28px, 3.2vw, 40px); margin: 0 56px 8px 0; }
+  h2:focus { outline: none; }
+  .lede { font-size: 16px; margin-bottom: 22px; max-width: 38em; }
+  .panel :global(.fields) { gap: 14px 20px; }
+  .panel :global(textarea) { min-height: 84px; }
+  .panel :global(:is(input, select)) { padding-block: 11px; }
+  .panel :global(.actions) { margin-top: 20px; }
+
+  .x {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--hairline-on-tan);
+    border-radius: 50%;
+    background: none;
+    color: var(--on-tan);
+    transition: background var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out);
+  }
+  .x:hover { background: var(--on-tan); color: var(--tan-band); }
+  .panel .x:focus-visible { border-radius: 50%; }
+
+  @media (max-width: 700px) {
+    .bdlg { padding: 12px; }
+    .panel { padding: 24px 18px 22px; }
+    .x { top: 14px; right: 14px; }
+  }
+  :global(html.booking-open) { overflow: hidden; }
+</style>

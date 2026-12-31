@@ -1,5 +1,5 @@
 /**
- * Media lightbox — video and photography.
+ * Video lightbox. Photographs have their own viewer in photoViewer.ts.
  *
  * The side tiles in a feature grid are roughly 250px wide. A 16:9 YouTube
  * player at that size is not a video, it is a strip of player chrome — the
@@ -20,11 +20,6 @@
  *
  * Built on <dialog>.showModal() so the focus trap, the Escape key, the inert
  * background and the top-layer stacking are the browser's job rather than ours.
- *
- * Photographs use the same panel and the same morph. They are not 16:9, so the
- * true aspect ratio travels with each one as `--arn` and drives both the stage
- * and the panel's width cap; a portrait shot gets a tall panel rather than
- * being letterboxed into a landscape frame.
  */
 
 const MORPH = 460;
@@ -130,9 +125,6 @@ function openPanel(btn: HTMLButtonElement, o: PanelOpts) {
   r.meta.hidden = !o.meta;
   r.dlg.style.setProperty('--arn', String(o.ratio || 1.7778));
 
-  /* The photographs carry no captions — there are none in the registry, and
-     inventing them is not on the table. So the caption row collapses and the
-     height reserved for it is handed back to the image. */
   const hasCap = Boolean(o.title || o.meta || o.href);
   const cap = r.dlg.querySelector<HTMLElement>('.vbox-cap')!;
   cap.hidden = !hasCap;
@@ -271,50 +263,4 @@ export function videoLightbox() {
         });
       });
     });
-}
-
-/**
- * Photographs. The trigger carries a large rendition in `data-full` — the
- * marquee itself only ships images a few hundred pixels wide, which would look
- * like a smear once blown up to fill the viewport.
- */
-export function photoLightbox() {
-  /* Bound once per element: the marquee, Photo.astro and Base may each call
-     this, and a second showModal() on an open dialog throws. */
-  const triggers = [...document.querySelectorAll<HTMLButtonElement>('button[data-photo]')].filter(
-    (b) => !b.dataset.lb
-  );
-  triggers.forEach((b) => (b.dataset.lb = '1'));
-  triggers.forEach((btn) =>
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const full = btn.dataset.full;
-      if (!full) return;
-
-      const w = Number(btn.dataset.w) || 0;
-      const h = Number(btn.dataset.h) || 0;
-
-      openPanel(btn, {
-        title: btn.dataset.title || '',
-        meta: btn.dataset.meta,
-        ratio: w && h ? w / h : 3 / 2,
-        fill: (stage, r) => {
-          /* Show the small copy the marquee already has while the full-size
-             file downloads, so the morph never opens onto an empty frame. */
-          const src = btn.querySelector('img');
-          r.thumb.src = src?.currentSrc || src?.src || '';
-          r.thumb.style.opacity = '1';
-
-          const img = document.createElement('img');
-          img.className = 'vbox-full';
-          img.src = full;
-          img.alt = btn.dataset.alt ?? '';
-          img.draggable = false;
-          img.addEventListener('load', () => { r.thumb.style.opacity = '0'; }, { once: true });
-          setTimeout(() => { r.thumb.style.opacity = '0'; }, 2500);
-          stage.appendChild(img);
-        },
-      });
-    })
-  );
 }
