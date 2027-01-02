@@ -8,6 +8,16 @@
         "value": "geist",
         "createdAt": "2026-12-31T18:54:30.139Z",
         "reason": "Project README: Geist as body face is a deliberate departure from the brief, authorised by the project lead; predates this redesign"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/pages/admin/photos/edit.astro",
+          "src/pages/admin/photos/index.astro"
+        ],
+        "createdAt": "2027-01-02T19:39:57.647Z",
+        "reason": "Agent: hidden preview images; a script sets src when a photo is chosen"
       }
     ]
   }

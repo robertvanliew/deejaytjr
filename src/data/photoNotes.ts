@@ -12,6 +12,7 @@
  * `spots` are places to look closer. x and y are percentages of the picture.
  */
 import type { PhotoKey } from './photos';
+import uploads from './editable/uploads.json';
 
 export interface Spot { x: number; y: number; label: string; text: string }
 export interface PhotoNote {
@@ -38,13 +39,16 @@ const RETREAT = { event: 'DJ Jazzy Jeff’s PLAYLIST Retreat', place: 'Delaware,
 const RETREAT_LINK = { label: 'More on the retreat', href: '/latest#playlist' };
 const RECORD_LINK = { label: 'See her full record', href: '/about' };
 
+/** Photos added in /admin bring their own title and story. */
+const added = Object.fromEntries(
+  (uploads.items as { key: string; title: string; note?: string; alt: string; place?: string; year?: string }[]).map((u) => [
+    u.key,
+    { title: u.title, note: u.note || u.alt, place: u.place, year: u.year, link: RECORD_LINK } satisfies PhotoNote,
+  ])
+);
+
 export const NOTES: Record<PhotoKey, PhotoNote> = {
-  'three-peat-hero': {
-    ...PARIS,
-    title: 'Both hands, two decks',
-    note: 'DEEJAY T-JR. mid-routine at the 2024 world final, carrying her third Canadian title in a row to Paris.',
-    link: PARIS_LINK,
-  },
+  ...added,
   'event-room': {
     ...PARIS,
     title: 'Both hands, two decks',

@@ -1,0 +1,44 @@
+---
+import type { Version } from '../../lib/admin/store';
+
+/** The way back: the original, or any of the last saves. */
+export interface Props { history: Version[] }
+const { history } = Astro.props;
+const when = (iso: string) => new Date(iso).toLocaleString('en-CA', { timeZone: 'America/Toronto', dateStyle: 'medium', timeStyle: 'short' });
+---
+
+<section class="versions">
+  <h2>Changed your mind?</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="reset" />
+    <button class="quiet" type="submit" data-ask="Go back to the original? Your current choices stay in the list below.">Go back to the original</button>
+  </form>
+  {history.length > 1 && (
+    <ul>
+      {history.slice(1).map((v) => (
+        <li>
+          <span><b>{when(v.when)}</b> <span class="muted">{v.what}</span></span>
+          <form method="post">
+            <input type="hidden" name="action" value="restore" />
+            <input type="hidden" name="sha" value={v.sha} />
+            <button class="quiet" type="submit" data-ask="Bring this version back?">Bring back</button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<style>
+  .versions { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--hairline); }
+  .versions h2 { font-size: 24px; margin-bottom: 16px; }
+  ul { list-style: none; margin-top: 24px; max-width: 760px; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hairline); font-size: 15px; }
+  li b { color: var(--bone); font-weight: 500; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) =>
+    b.addEventListener('click', (e) => { if (!confirm(b.dataset.ask)) e.preventDefault(); })
+  );
+</script>

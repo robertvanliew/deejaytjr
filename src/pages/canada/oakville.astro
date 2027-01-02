@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import RegionPage from '../../components/RegionPage.astro';
 ---
 
@@ -9,7 +10,7 @@ import RegionPage from '../../components/RegionPage.astro';
   description="Book DEEJAY T-JR., three-time DMC champion, in Oakville and Halton: private celebrations at home, corporate events and weddings. Quoted in CAD plus HST."
   headline="A champion DJ for <em>Oakville</em>."
   lede="Milestone birthdays at home, head-office parties and lakeside weddings, played by the only woman to win three consecutive DMC Canada titles. A short drive west of her Toronto base."
-  photo="performance-wide"
+  photo={photoFor('oakville')}
   note="Oakville, Burlington, Milton and the rest of Halton."
   facts={[
     { k: 'Covers', v: 'Oakville, Burlington, Milton and Halton Hills' },

@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import RegionPage from '../../components/RegionPage.astro';
 ---
 
@@ -9,7 +10,7 @@ import RegionPage from '../../components/RegionPage.astro';
   description="Book DEEJAY T-JR., three-time DMC champion and Raptors 905 guest DJ, in Mississauga and Peel: corporate events, galas and private parties. Quoted in CAD."
   headline="Already booked <em>courtside</em> in Mississauga."
   lede="She was the guest DJ for the Raptors 905 Women’s Celebration Game at Paramount Fine Foods Centre. For head-office parties, airport-hotel galas and private celebrations across Peel."
-  photo="raptors905-booth"
+  photo={photoFor('mississauga')}
   note="Mississauga, Brampton and Caledon."
   facts={[
     { k: 'Played here', v: 'Raptors 905 Women’s Celebration Game, courtside' },

@@ -1,0 +1,214 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import Versions from '../../../components/admin/Versions.astro';
+import { settingsPage } from '../../../lib/admin/settings';
+import { allKeys, readUploads, type Upload } from '../../../lib/admin/uploads';
+import { isSignedIn } from '../../../lib/admin/auth';
+import { cleanPhotos, SLOTS } from '../../../data/photoSlots';
+
+/** Which photo goes where, the moving strip, and every photo on the site. */
+export const prerender = false;
+if (!isSignedIn(Astro.cookies)) return Astro.redirect('/admin', 303);
+
+let uploads: Upload[] = [];
+try { uploads = (await readUploads()).items; } catch (e) { console.error(e); }
+const keys = allKeys(uploads);
+const original = {
+  slots: {},
+  strip: ['dmc-2024-booth', 'raptors905-purple', 'portrait-decks', 'stage-crowd', 'raptors905-booth', 'club-set', 'portrait-close', 'performance-wide', 'bastids-bbq', 'portrait-turntable', 'stage-wide', 'raptors905-black'],
+  hidden: ['event-room'],
+  focus: {},
+};
+const page = await settingsPage(Astro, { path: 'src/data/editable/photos.json', name: 'photos', original, clean: (raw) => cleanPhotos(raw, keys) });
+if (page instanceof Response) return page;
+const groups = [...new Set(SLOTS.map((s) => s.group))];
+const added = Astro.url.searchParams.get('added');
+const removed = Astro.url.searchParams.get('removed');
+---
+
+<Admin title="Photos" signedIn wide>
+  <p class="crumbs small"><a href="/admin">← All sections</a></p>
+  <div class="top">
+    <div>
+      <h1>Photos</h1>
+      <p class="intro">Click a place to change its photo. Your photos keep their descriptions wherever they go, so Google still understands them.</p>
+    </div>
+    <a class="btn" href="/admin/photos/edit">Add a photo</a>
+  </div>
+  {page.notice && <p class="notice" role="status">{page.notice}</p>}
+  {added && <p class="notice" role="status">“{added}” is saved. You can already choose it below; its picture shows here in about 2 minutes.</p>}
+  {removed && <p class="notice" role="status">“{removed}” is removed. The site updates in about 2 minutes.</p>}
+  {page.problem && <p class="notice bad" role="alert">{page.problem}</p>}
+
+  <form method="post" data-editor data-state={JSON.stringify(page.value)} data-uploads={JSON.stringify(uploads)} data-slots={JSON.stringify(SLOTS.map((s) => ({ key: s.key, photo: s.photo })))}>
+    <input type="hidden" name="action" value="save" />
+    <input type="hidden" name="data" />
+
+    {groups.map((g) => (
+      <section>
+        <h2>{g}</h2>
+        <ul class="grid">
+          {SLOTS.filter((s) => s.group === g).map((s) => (
+            <li><button type="button" class="tile" data-slot={s.key}><span class="pic"></span><b>{s.label}</b><span class="small muted name"></span></button></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <section>
+      <h2>Moving photo strip</h2>
+      <p class="help">The band of photos on the homepage, left to right. It needs at least six.</p>
+      <ul class="grid small-grid" data-strip></ul>
+      <p><button type="button" class="quiet" data-add>Add to the strip</button></p>
+    </section>
+
+    <section>
+      <h2>All photos</h2>
+      <p class="help">Hide a photo to take it off the whole site. Any place that used it goes back to its standard photo.</p>
+      <ul class="grid" data-all></ul>
+    </section>
+
+    <div class="savebar"><button class="btn" type="submit">Save photos</button><p class="small muted" data-status role="status"></p></div>
+  </form>
+
+  <dialog data-picker aria-labelledby="pick-h">
+    <div class="dtop"><h2 id="pick-h">Choose a photo</h2><button type="button" class="quiet" data-close>Close</button></div>
+    <ul class="grid small-grid"></ul>
+  </dialog>
+  <dialog data-focus aria-labelledby="focus-h">
+    <div class="dtop"><h2 id="focus-h">What has to stay in view?</h2><button type="button" class="quiet" data-close>Done</button></div>
+    <p class="help">Click your face, or whatever matters most. The photo is cropped differently on phones and computers, and this spot is kept in the picture.</p>
+    <button type="button" class="aim" aria-label="Photo. Click the part to keep in view."><img alt="" /><i></i></button>
+    <div class="crops"><figure><div class="crop wide"></div><figcaption>Computer</figcaption></figure><figure><div class="crop tall"></div><figcaption>Phone</figcaption></figure></div>
+  </dialog>
+  <Versions history={page.history} />
+</Admin>
+
+<style is:global>
+  .admin .btn { white-space: nowrap; }
+  .admin section > h2 { font-size: 24px; margin: 44px 0 14px; }
+  .admin .grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px 16px; }
+  .admin .small-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .admin .help + .grid, .admin .grid + p { margin-top: 16px; }
+  .admin .tile { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: var(--body); cursor: pointer; }
+  .admin .tile b { display: block; margin-top: 8px; color: var(--bone); font-weight: 500; font-size: 15px; }
+  .admin .tile .name { display: block; font-size: 13.5px; }
+  .admin .pic { display: grid; place-items: center; aspect-ratio: 3 / 2; background: var(--panel); overflow: hidden; outline: 1px solid var(--hairline); color: var(--muted); font-size: 13px; text-align: center; }
+  .admin .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .admin .tile:hover .pic, .admin .tile:focus-visible .pic { outline: 2px solid var(--tan); }
+  .admin .off .pic img { opacity: .25; }
+  .admin .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .admin .acts .quiet, .admin .acts a { padding: 5px 9px; font-size: 13.5px; }
+  .admin dialog { width: min(1040px, 94vw); max-height: 90vh; margin: auto; padding: 24px; background: var(--ink-2); color: var(--body); border: 1px solid var(--hairline); overflow: auto; }
+  .admin dialog::backdrop { background: rgba(0, 0, 0, .7); }
+  .admin .dtop { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+  .admin .dtop h2 { font-size: 24px; margin: 0; }
+  .admin .aim { position: relative; display: block; width: fit-content; max-width: 100%; margin-top: 14px; padding: 0; border: 0; background: none; cursor: crosshair; line-height: 0; }
+  .admin .aim img { max-width: 100%; max-height: 46vh; min-width: min(480px, 84vw); }
+  .admin .aim i { position: absolute; width: 26px; height: 26px; margin: -13px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #000; pointer-events: none; }
+  .admin .crops { display: flex; gap: 20px; margin-top: 18px; align-items: flex-end; }
+  .admin .crop { background-size: cover; }
+  .admin .crop.wide { width: 260px; height: 130px; }
+  .admin .crop.tall { width: 100px; height: 130px; }
+  .admin .crops figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+</style>
+
+<script>
+  import { editor, el } from '../../../lib/admin/editor';
+
+  type Thumb = { key: string; title: string; src?: string };
+  const form = document.querySelector<HTMLFormElement>('form[data-editor]')!;
+  const state = JSON.parse(form.dataset.state!) as { slots: Record<string, string>; strip: string[]; hidden: string[]; focus: Record<string, [number, number]> };
+  const slots = JSON.parse(form.dataset.slots!) as { key: string; photo: string }[];
+  const uploads = JSON.parse(form.dataset.uploads!) as Thumb[];
+  const ui = editor(state);
+
+  const built = (await fetch('/admin/thumbs.json').then((r) => r.json()).catch(() => [])) as Thumb[];
+  const mine = new Set(uploads.map((u) => u.key));
+  /* New ones first. One that was added a minute ago has no small version yet. */
+  const all: Thumb[] = [...uploads.map((u) => ({ ...u, src: built.find((b) => b.key === u.key)?.src })), ...built.filter((b) => !mine.has(b.key))];
+  const get = (k: string): Thumb => all.find((t) => t.key === k) ?? { key: k, title: k };
+  const on = (k: string) => !state.hidden.includes(k);
+
+  const fill = (pic: HTMLElement, k: string) => {
+    const t = get(k);
+    pic.replaceChildren(t.src ? el('img', { src: t.src, alt: '', loading: 'lazy' }) : 'Ready in about 2 minutes');
+    const f = state.focus[k];
+    if (f && t.src) (pic.firstChild as HTMLElement).style.objectPosition = `${f[0]}% ${f[1]}%`;
+  };
+  const pic = (k: string) => { const s = el('span', { className: 'pic' }); fill(s, k); return s; };
+  const button = (text: string, label: string, run: () => void) => {
+    const b = el('button', { type: 'button', className: 'quiet', textContent: text, onclick: run });
+    b.setAttribute('aria-label', `${label}`);
+    return b;
+  };
+
+  const picker = document.querySelector<HTMLDialogElement>('[data-picker]')!;
+  const choose = (then: (k: string) => void, skip: string[] = []) => {
+    picker.querySelector('ul')!.replaceChildren(
+      ...all.filter((t) => on(t.key) && !skip.includes(t.key)).map((t) =>
+        el('li', {}, el('button', { type: 'button', className: 'tile', onclick: () => { then(t.key); picker.close(); draw(); } }, pic(t.key), el('b', { textContent: t.title }))))
+    );
+    picker.showModal();
+  };
+
+  const aim = document.querySelector<HTMLDialogElement>('[data-focus]')!;
+  const focus = (k: string) => {
+    const t = get(k);
+    const spot = aim.querySelector<HTMLElement>('.aim i')!;
+    aim.querySelector('img')!.src = t.src!;
+    const show = () => {
+      const [x, y] = state.focus[k] ?? [50, 40];
+      spot.style.left = `${x}%`;
+      spot.style.top = `${y}%`;
+      aim.querySelectorAll<HTMLElement>('.crop').forEach((c) => { c.style.backgroundImage = `url("${t.src}")`; c.style.backgroundPosition = `${x}% ${y}%`; });
+    };
+    aim.querySelector<HTMLElement>('.aim')!.onclick = (e) => {
+      if (!e.detail) return; /* Enter key has no position */
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      state.focus[k] = [Math.round(((e.clientX - r.left) / r.width) * 100), Math.round(((e.clientY - r.top) / r.height) * 100)];
+      show();
+      draw();
+    };
+    show();
+    aim.showModal();
+  };
+  for (const d of [picker, aim]) d.addEventListener('click', (e) => { if (e.target === d || (e.target as Element).closest('[data-close]')) d.close(); });
+
+  const move = (i: number, by: number) => { const [k] = state.strip.splice(i, 1); state.strip.splice(i + by, 0, k!); draw(); };
+  function draw() {
+    for (const s of slots) {
+      const b = form.querySelector<HTMLElement>(`[data-slot="${s.key}"]`)!;
+      const k = [state.slots[s.key], s.photo, 'hero-decks'].find((x) => x && on(x)) ?? s.photo;
+      fill(b.querySelector('.pic')!, k);
+      b.querySelector('.name')!.textContent = get(k).title;
+      b.onclick = () => choose((p) => { if (p === s.photo) delete state.slots[s.key]; else state.slots[s.key] = p; });
+    }
+    const strip = state.strip.filter(on);
+    form.querySelector('[data-strip]')!.replaceChildren(
+      ...strip.map((k) => {
+        const i = state.strip.indexOf(k), t = get(k).title;
+        const back = button('←', `Move left: ${t}`, () => move(i, -1)), next = button('→', `Move right: ${t}`, () => move(i, 1));
+        back.disabled = i === 0;
+        next.disabled = i === state.strip.length - 1;
+        const gone = button('Remove', `Remove from the strip: ${t}`, () => { state.strip.splice(i, 1); draw(); });
+        gone.disabled = strip.length <= 6;
+        return el('li', {}, pic(k), el('div', { className: 'acts' }, back, next, gone));
+      })
+    );
+    form.querySelector('[data-all]')!.replaceChildren(
+      ...all.map((t) => {
+        const acts = el('div', { className: 'acts' }, button(on(t.key) ? 'Hide' : 'Show again', `${on(t.key) ? 'Hide' : 'Show again'}: ${t.title}`, () => {
+          state.hidden = on(t.key) ? [...state.hidden, t.key] : state.hidden.filter((h) => h !== t.key);
+          draw();
+        }));
+        if (t.src) acts.append(button('Keep in view', `Choose what stays in view: ${t.title}`, () => focus(t.key)));
+        if (mine.has(t.key)) acts.append(el('a', { className: 'quiet', href: `/admin/photos/edit?key=${t.key}`, textContent: 'Edit' }));
+        return el('li', { className: on(t.key) ? '' : 'off' }, pic(t.key), el('span', { className: 'small', textContent: on(t.key) ? t.title : `${t.title} (hidden)` }), acts);
+      })
+    );
+    ui.changed();
+  }
+  form.querySelector<HTMLElement>('[data-add]')!.onclick = () => choose((k) => state.strip.push(k), state.strip);
+  draw();
+</script>

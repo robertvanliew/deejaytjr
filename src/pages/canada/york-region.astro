@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import RegionPage from '../../components/RegionPage.astro';
 ---
 
@@ -9,7 +10,7 @@ import RegionPage from '../../components/RegionPage.astro';
   description="Book DEEJAY T-JR., three-time DMC champion, in Markham, Richmond Hill and Vaughan: tech-company parties, milestone celebrations and weddings. Quoted in CAD."
   headline="Champion DJ for <em>Markham</em>, Richmond Hill and Vaughan."
   lede="Three consecutive DMC Canada titles, and a Toronto base a short drive down the 404. For tech-company holiday parties, milestone birthdays and weddings across York Region."
-  photo="stage-crowd"
+  photo={photoFor('york-region')}
   note="Inside the GTA: no flights, no hotel."
   facts={[
     { k: 'Covers', v: 'Markham, Richmond Hill, Vaughan and the rest of York Region' },

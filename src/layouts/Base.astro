@@ -6,6 +6,7 @@ import ContactDialog from '../components/ContactDialog.astro';
 import BookingDialog from '../components/BookingDialog.astro';
 import LicenceDialog from '../components/LicenceDialog.astro';
 import { SITE } from '../data/site';
+import { LOOK, lookCss } from '../lib/look';
 import { graph, personNode, websiteNode, webPageNode } from '../lib/schema';
 import { LANG_TAG, OG_LOCALE, type Locale } from '../lib/markets';
 import { t } from '../i18n/ui';
@@ -19,7 +20,7 @@ export interface Props {
   ogImage?: string;
   noindex?: boolean;
   /** Extra JSON-LD nodes merged into this page’s @graph. */
-  schema?: object[];
+  schema?: (object | null)[];
   /** Adds a subtle top rule under the nav on inner pages. */
   bodyClass?: string;
   /** Page language. Sets <html lang>, og:locale and the draft banner text. */
@@ -60,10 +61,12 @@ const ld = graph([
   ...schema,
 ]);
 const ga4 = import.meta.env.PUBLIC_GA4_ID;
+/* The heading font chosen in /admin/look. "Clean" uses the paragraph font, preloaded below. */
+const displayFont = { modern: '/fonts/tjr-display-latin.woff2', classic: '/fonts/bodoni-moda-latin-opsz-normal.woff2', clean: '' }[LOOK.headings];
 ---
 
 <!doctype html>
-<html lang={LANG_TAG[locale]}>
+<html lang={LANG_TAG[locale]} data-headings={LOOK.headings}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -76,13 +79,7 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID;
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
     <!-- Display face used by the h1 on every page. Preloaded to kill the FOUT. -->
-    <link
-      rel="preload"
-      href="/fonts/tjr-display-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {displayFont && <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />}
     <link
       rel="preload"
       href="/fonts/geist-latin-wght-normal.woff2"
@@ -106,7 +103,8 @@ const ga4 = import.meta.env.PUBLIC_GA4_ID;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
 
-    <meta name="theme-color" content="#0a1013" />
+    <meta name="theme-color" content={LOOK.background} />
+    {lookCss(LOOK) && <style is:inline set:html={lookCss(LOOK)} />}
     <link rel="icon" href="/logo/seal.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />

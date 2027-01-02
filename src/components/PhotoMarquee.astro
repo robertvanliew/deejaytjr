@@ -1,7 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
 import Photo from './Photo.astro';
-import { MARQUEE, PHOTOS, creditFor, type PhotoKey } from '../data/photos';
+import { PHOTOS, creditFor, type PhotoKey } from '../data/photos';
+import { STRIP } from '../data/photoSlots';
 
 /**
  * Full-bleed band of her own photography, scrolling horizontally.
@@ -27,7 +28,7 @@ export interface Props {
   height?: string;
 }
 const {
-  photos = MARQUEE,
+  photos = STRIP,
   duration = 64,
   reverse = false,
   height = 'clamp(180px, 22vw, 320px)',

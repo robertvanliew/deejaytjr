@@ -14,6 +14,7 @@
 
 import type { ImageMetadata } from 'astro';
 import { PHOTO_CREDITS } from './photoCredits';
+import uploads from './editable/uploads.json';
 import heroDecks from '../assets/photos/hero-decks.jpg';
 import stageCrowd from '../assets/photos/stage-crowd.jpg';
 import stageWide from '../assets/photos/stage-wide.jpg';
@@ -21,7 +22,6 @@ import dmc2024Booth from '../assets/photos/dmc-2024-booth.jpg';
 import dmc2024Hands from '../assets/photos/dmc-2024-hands.jpg';
 import performanceWide from '../assets/photos/performance-wide.jpg';
 import clubSet from '../assets/photos/club-set.jpg';
-import threePeatHero from '../assets/photos/three-peat-hero.jpg';
 import eventRoom from '../assets/photos/event-room.jpg';
 import bastidsBbq from '../assets/photos/bastids-bbq.jpg';
 import goldie2019 from '../assets/photos/goldie-2019.jpg';
@@ -52,7 +52,7 @@ import playlistWall from '../assets/photos/playlist-retreat-wall.jpg';
 import playlistSign from '../assets/photos/playlist-retreat-sign.jpg';
 import dmcWorld2024Jacket from '../assets/photos/dmc-world-2024-jacket.jpg';
 
-export type PhotoKey = keyof typeof PHOTOS;
+export type PhotoKey = keyof typeof BUILT_IN;
 
 /**
  * Alt text rules: say who, doing what, where and when, in one sentence under
@@ -70,7 +70,7 @@ export interface PhotoEntry {
 /** Credit for a photo, if its photographer is known. The names are in photoCredits.ts. */
 export const creditFor = (k: PhotoKey): string | undefined => PHOTO_CREDITS[k] || undefined;
 
-export const PHOTOS = {
+const BUILT_IN = {
   'hero-decks': {
     src: heroDecks,
     alt: 'DEEJAY T-JR. in profile at the turntables, both hands on the decks, at the 2024 DMC World Finals in Paris.',
@@ -98,11 +98,6 @@ export const PHOTOS = {
   'club-set': {
     src: clubSet,
     alt: 'Crowd with hands raised in a packed theatre at the 2024 DMC World Finals in Paris, seen from the floor.',
-  },
-  /* `event-room` with the sponsor strip along its bottom edge cropped away. */
-  'three-peat-hero': {
-    src: threePeatHero,
-    alt: 'Black and white photograph of DEEJAY T-JR. mid-routine, reaching across two turntables at the 2024 DMC World Finals in Paris.',
   },
   'event-room': {
     src: eventRoom,
@@ -234,19 +229,14 @@ export const PHOTOS = {
   },
 } as const;
 
-/** The band that runs under the hero. Ordered for visual rhythm, not by date. */
-export const MARQUEE: PhotoKey[] = [
-  'dmc-2024-booth',
-  'raptors905-purple',
-  'portrait-decks',
-  'stage-crowd',
-  'raptors905-booth',
-  'club-set',
-  'portrait-close',
-  'performance-wide',
-  'bastids-bbq',
-  'portrait-turntable',
-  'stage-wide',
-  'raptors905-black',
-  'event-room',
-];
+/** Photos added in /admin. One whose file is missing is skipped rather than breaking the build. */
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/uploads/*.jpg', { eager: true });
+const added: Record<string, PhotoEntry> = Object.fromEntries(
+  (uploads.items as { key: string; alt: string }[])
+    .map((u) => [u.key, { src: files[`../assets/uploads/${u.key}.jpg`]?.default, alt: u.alt }] as const)
+    .filter((e): e is [string, PhotoEntry] => !!e[1].src && !(e[0] in BUILT_IN))
+);
+
+/** Every photo, her own additions included. */
+export const PHOTOS = { ...added, ...BUILT_IN } as Record<PhotoKey, PhotoEntry>;
+export const ADDED = Object.keys(added) as PhotoKey[];

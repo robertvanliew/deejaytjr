@@ -63,7 +63,7 @@ const schema = [
     { name: 'Canada', path: '/canada' },
     { name: p.name, path },
   ]),
-  ...(video ? [videoNode(video)] : []),
+  ...(video ? [videoNode(video.data)] : []),
 ];
 ---
 

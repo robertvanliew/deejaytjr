@@ -1,7 +1,7 @@
 /**
  * Who took each photograph. Shown wherever the picture is shown at size, sent
  * to Google as its creator, and written into the image files themselves
- * (lib/imageService.ts), which is why this file imports nothing at run time.
+ * (lib/imageService.ts), which is why this file never imports the photographs.
  *
  * DMC photography is Jeff Straw; Bastid's BBQ is Joanna Foz-Dait (both
  * client-confirmed, Oct 2026). An empty name means the photographer has not
@@ -9,8 +9,10 @@
  * is its file name in src/assets/photos.
  */
 import type { PhotoKey } from './photos';
+import uploads from './editable/uploads.json';
 
 export const PHOTO_CREDITS: Record<PhotoKey, string> = {
+  ...Object.fromEntries((uploads.items as { key: string; credit?: string }[]).map((u) => [u.key, u.credit ?? ''])),
   'hero-decks': 'Jeff Straw',
   'stage-crowd': 'Jeff Straw',
   'stage-wide': 'Jeff Straw',
@@ -18,7 +20,6 @@ export const PHOTO_CREDITS: Record<PhotoKey, string> = {
   'dmc-2024-hands': 'Jeff Straw',
   'performance-wide': 'Joanna Foz-Dait',
   'club-set': 'Jeff Straw',
-  'three-peat-hero': 'Jeff Straw',
   'event-room': 'Jeff Straw',
   'bastids-bbq': 'Joanna Foz-Dait',
   'goldie-2019': '',

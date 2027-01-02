@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import RegionPage from '../../components/RegionPage.astro';
 ---
 
@@ -9,7 +10,7 @@ import RegionPage from '../../components/RegionPage.astro';
   description="Book DEEJAY T-JR., three-time DMC champion, in Ottawa: government and corporate events, galas and private parties. Watch her filmed Ottawa set. Quoted in CAD."
   headline="Ottawa has already <em>seen</em> the set."
   lede="A packed floor at Grown-Ass Pizza Party, filmed in full. For government and association events, corporate galas and private celebrations in the capital, by a DJ who already works for the Government of Ontario."
-  photo="club-set"
+  photo={photoFor('ottawa')}
   note="Ottawa, Kanata and Gatineau."
   facts={[
     { k: 'Played here', v: 'Grown-Ass Pizza Party, filmed in full' },

@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import RegionPage from '../../components/RegionPage.astro';
 ---
 
@@ -9,7 +10,7 @@ import RegionPage from '../../components/RegionPage.astro';
   description="Book DEEJAY T-JR., three-time DMC champion, for winery weddings and corporate retreats in Niagara-on-the-Lake and wine country. One itemised quote in CAD."
   headline="Niagara <em>wine country</em>, with a champion on the decks."
   lede="Winery weddings in Niagara-on-the-Lake, retreats along the wine route, and milestone weekends away. She travels in from Toronto, and you get one itemised quote."
-  photo="portrait-decks"
+  photo={photoFor('niagara')}
   note="Niagara-on-the-Lake, Lincoln, Jordan, Beamsville and Niagara Falls."
   facts={[
     { k: 'Covers', v: 'Niagara-on-the-Lake, Lincoln and the wine route' },

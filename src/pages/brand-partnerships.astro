@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../data/photoSlots';
 import Service from '../layouts/Service.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Kpi from '../components/Kpi.astro';
@@ -46,7 +47,7 @@ const reach = [
   areaServed={['Canada', 'United States', 'Worldwide']}
   headline="Reach and performance from <em>one</em> partner."
   lede="Gear, spirits, sneakers, automotive and sport. A three-time national champion who can demo your product on a trade show floor, headline your activation, and produce the content afterwards — for an audience that is already watching DJs."
-  heroPhoto="dmc-2024-hands"
+  heroPhoto={photoFor('brands')}
   proof={[
     { stat: 'NAMM', detail: 'Trade show showcase performance' },
     { stat: 'Pioneer DJ', detail: 'Ongoing work with AlphaTheta and Pioneer DJ' },

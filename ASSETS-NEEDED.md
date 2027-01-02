@@ -409,7 +409,12 @@ also signs everyone out). Optional: a Vercel Firewall rate-limit rule on
 `/admin` for extra protection against password guessing.
 
 What it edits: awards, timeline, positions, press, videos, past events,
-testimonials. Not yet: audience snapshots and photo uploads (still via the
+testimonials, photos (upload, choose where each goes, hide, moving strip),
+colours, heading font and the order of the homepage. Each of the last three
+keeps its earlier versions, with a button to bring one back. It cannot change
+page titles, headings, addresses or search data. Its settings files are in
+`src/data/editable/`; an unusable one falls back to the original.
+Not yet: audience snapshots (still via the
 developer).
 
 ### 17. International visibility build — Phase 1 (Oct 2026)

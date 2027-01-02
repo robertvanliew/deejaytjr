@@ -39,7 +39,7 @@ const mode = storeMode();
     ) : !signedIn ? (
       <form method="post" class="login">
         <h1>Sign in</h1>
-        <p class="intro">Edit the site’s awards, press, videos and more.</p>
+        <p class="intro">Change the site’s photos, colours, press, videos and more.</p>
         {error && <p class="notice bad" role="alert">{error}</p>}
         <div class="field">
           <label class="l" for="password">Password</label>
@@ -56,6 +56,13 @@ const mode = storeMode();
         </p>
         {mode === 'local' && <p class="notice">Test mode: saving writes to the files on this computer, not the live site.</p>}
         {mode === 'none' && <p class="notice bad">Saving is not connected yet: the repository key is missing on Vercel.</p>}
+        <h2>Look</h2>
+        <ul class="cards">
+          <li><a href="/admin/photos"><b>Photos</b><span class="small muted">Add photos, choose where each one goes, or hide one.</span></a></li>
+          <li><a href="/admin/look"><b>Colours and fonts</b><span class="small muted">Try a new look and see it before you save.</span></a></li>
+          <li><a href="/admin/home"><b>Homepage layout</b><span class="small muted">Move sections up or down, or hide one.</span></a></li>
+        </ul>
+        <h2>Words and results</h2>
         <ul class="cards">
           {SECTIONS.map((s) => (
             <li>
@@ -73,4 +80,5 @@ const mode = storeMode();
 
 <style>
   .login { max-width: 420px; }
+  h2 { font-size: 24px; margin: 40px 0 14px; }
 </style>

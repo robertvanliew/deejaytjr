@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../data/photoSlots';
 import Service from '../layouts/Service.astro';
 import Offsites from '../components/Offsites.astro';
 import { CORPORATE_FAQ } from '../data/faqs';
@@ -14,7 +15,7 @@ import { CORPORATE_FAQ } from '../data/faqs';
   areaServed={['Toronto', 'Ontario', 'Canada', 'United States']}
   headline="Champion DJ for <em>corporate events</em>."
   lede="Three-time DMC champion turntablist, for conferences, galas, holiday parties, product launches and awards nights. She holds the room through dinner and speeches, then turns it into a party on your cue."
-  heroPhoto="stage-crowd"
+  heroPhoto={photoFor('corporate')}
   proof={[
     { stat: 'MLSE', detail: 'Arena and hospitality events' },
     { stat: 'Government of Ontario', detail: 'Official government functions' },

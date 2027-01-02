@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import RegionPage from '../../components/RegionPage.astro';
 ---
 
@@ -9,7 +10,7 @@ import RegionPage from '../../components/RegionPage.astro';
   description="Book DEEJAY T-JR., three-time DMC champion, for cottage weddings, resort retreats and private parties in Muskoka. Travel and stay itemised in one CAD quote."
   headline="Champion DJ for <em>Muskoka</em> weddings and retreats."
   lede="Cottage weddings on the dock, resort offsites and milestone weekends on the lake. She comes up from Toronto, and the quote covers the fee, the travel and the stay in one total."
-  photo="portrait-turntable"
+  photo={photoFor('muskoka')}
   note="Huntsville, Bracebridge, Gravenhurst, Port Carling and the lakes."
   facts={[
     { k: 'Covers', v: 'Huntsville, Bracebridge, Gravenhurst and the lakes' },

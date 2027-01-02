@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../data/photoSlots';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -67,7 +68,7 @@ const FAQ = [
     compact
     headline="Celebrating somewhere else? She <em>flies in</em>."
     lede="Destination weddings, milestone birthdays, villa weekends and yacht parties. A three-time national champion for the night, and one itemised cost for getting her there."
-    photo="portrait-turntable"
+    photo={photoFor('destination')}
     note="Travelling from Toronto Pearson."
   />
 

@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import SectionHead from '../../components/SectionHead.astro';
@@ -81,7 +82,7 @@ const reach = [
     compact
     headline="Her biggest audience is <em>American</em>."
     lede="More of her followers are in the United States than anywhere else, led by Houston, Dallas and Austin. Toronto Pearson flies direct to most of these cities, which makes a US date logistically simpler than most promoters expect."
-    photo="club-set"
+    photo={photoFor('usa')}
     note="Quoted in USD. Travelling from Toronto."
   />
 

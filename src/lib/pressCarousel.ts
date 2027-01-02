@@ -260,7 +260,10 @@ async function storyCard(a: DOMStringMap): Promise<Blob> {
   const g = c.getContext('2d')!;
   await document.fonts.ready;
 
-  g.fillStyle = '#0e0d0c';
+  const css = getComputedStyle(document.documentElement);
+  const colour = (n: string) => css.getPropertyValue(n).trim();
+  const display = css.getPropertyValue('--display') || 'Arial, sans-serif';
+  g.fillStyle = colour('--ink');
   g.fillRect(0, 0, W, H);
 
   // Photo, cover-cropped into the top 62%.
@@ -270,27 +273,27 @@ async function storyCard(a: DOMStringMap): Promise<Blob> {
   const iw = im.width * s, ih = im.height * s;
   g.drawImage(im, (W - iw) / 2, (ph - ih) / 2.4, iw, ih);
   const fade = g.createLinearGradient(0, ph * 0.55, 0, ph);
-  fade.addColorStop(0, 'rgba(14,13,12,0)');
-  fade.addColorStop(1, 'rgba(14,13,12,1)');
+  fade.addColorStop(0, `${colour('--ink')}00`);
+  fade.addColorStop(1, colour('--ink'));
   g.fillStyle = fade;
   g.fillRect(0, 0, W, ph);
 
   const pad = 84;
   let y = ph + 30;
 
-  g.fillStyle = '#d5c9b1';
+  g.fillStyle = colour('--tan');
   g.font = '600 34px "Geist Variable", "Geist", system-ui, sans-serif';
   g.fillText(`FEATURED IN ${(a.outlet ?? '').toUpperCase()}`, pad, y);
   y += 40;
-  g.fillStyle = 'rgba(213,201,177,.35)';
+  g.fillStyle = `${colour('--tan')}59`;
   g.fillRect(pad, y, 120, 3);
   y += 72;
 
-  g.fillStyle = '#f2ede2';
+  g.fillStyle = colour('--bone');
   let size = 76;
   let lines: string[];
   do {
-    g.font = `600 ${size}px "TJR Display", Arial, sans-serif`;
+    g.font = `600 ${size}px ${display}`;
     lines = wrap(g, a.title ?? '', W - pad * 2);
     size -= 4;
   } while (lines.length > 5 && size > 44);
@@ -299,15 +302,15 @@ async function storyCard(a: DOMStringMap): Promise<Blob> {
 
   if (a.byline) {
     y += 14;
-    g.fillStyle = '#948b7d';
+    g.fillStyle = colour('--muted');
     g.font = '400 32px "Geist Variable", "Geist", system-ui, sans-serif';
     g.fillText(`By ${a.byline}`, pad, y);
   }
 
-  g.fillStyle = '#d5c9b1';
-  g.font = '600 40px "TJR Display", Arial, sans-serif';
+  g.fillStyle = colour('--tan');
+  g.font = `600 40px ${display}`;
   g.fillText('DEEJAY T-JR.', pad, H - 150);
-  g.fillStyle = '#948b7d';
+  g.fillStyle = colour('--muted');
   g.font = '400 30px "Geist Variable", "Geist", system-ui, sans-serif';
   g.fillText(`Read it at ${a.host}`, pad, H - 100);
 

@@ -1,0 +1,21 @@
+{
+  "slots": {},
+  "strip": [
+    "dmc-2024-booth",
+    "raptors905-purple",
+    "portrait-decks",
+    "stage-crowd",
+    "raptors905-booth",
+    "club-set",
+    "portrait-close",
+    "performance-wide",
+    "bastids-bbq",
+    "portrait-turntable",
+    "stage-wide",
+    "raptors905-black"
+  ],
+  "hidden": [
+    "event-room"
+  ],
+  "focus": {}
+}

@@ -168,7 +168,7 @@
   width: 52px;
   height: 52px;
   padding: 0;
-  border: 1px solid rgba(213, 201, 177, .4);
+  border: 1px solid color-mix(in srgb, var(--tan-band) 40%, transparent);
   border-radius: 50%;
   background: #14110e;
   color: var(--bone);
@@ -202,7 +202,7 @@
   gap: 10px;
   min-height: 44px;
   padding: 0 18px 0 14px;
-  border: 1px solid rgba(213, 201, 177, .4);
+  border: 1px solid color-mix(in srgb, var(--tan-band) 40%, transparent);
   border-radius: 22px;
   background: #14110e;
   color: var(--bone);

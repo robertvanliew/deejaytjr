@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../data/photoSlots';
 import Service from '../layouts/Service.astro';
 import PrivateReach from '../components/PrivateReach.astro';
 import { PRIVATE_FAQ } from '../data/faqs';
@@ -15,7 +16,7 @@ import { PRIVATE_FAQ } from '../data/faqs';
   areaServed={['Toronto', 'Ontario', 'Canada', 'United States']}
   headline="Something your guests could not have <em>booked</em> themselves."
   lede="Weddings, milestone birthdays and anniversaries. Your music, played properly, by the only woman to win three consecutive DMC Canadian championships — and nothing leaves the room unless you want it to."
-  heroPhoto="performance-wide"
+  heroPhoto={photoFor('private')}
   proof={[
     { stat: 'Three-time champion', detail: 'DMC Canada, 2022, 2023 and 2024' },
     { stat: 'Discretion by default', detail: 'Nothing filmed or posted without your written say-so' },

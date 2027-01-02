@@ -22,6 +22,7 @@ import { serviceNode, faqNode, breadcrumbNode, videoNode } from '../lib/schema';
 import { SITE } from '../data/site';
 import marketsFile from '../data/markets.json';
 import { PHOTOS, type PhotoKey } from '../data/photos';
+import { photoFor } from '../data/photoSlots';
 
 /**
  * The Country and City templates (spec, Oct 2026), as one component with two
@@ -60,7 +61,7 @@ const draft = !page.reviewed;
 const alts = alternates(m, locale);
 const currency = m.currency ?? parent?.currency ?? 'USD';
 
-const photo: PhotoKey = (m.photo && m.photo in PHOTOS ? m.photo : 'stage-wide') as PhotoKey;
+const photo: PhotoKey = m.photo && m.photo in PHOTOS ? photoFor(`market-${m.key}`) : photoFor('international');
 const video = isCity && m.video ? await getEntry('videos', m.video) : undefined;
 
 const cityCards = !isCity

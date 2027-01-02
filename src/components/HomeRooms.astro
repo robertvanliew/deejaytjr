@@ -1,22 +1,21 @@
 ---
 import Photo from './Photo.astro';
 import type { PhotoKey } from '../data/photos';
+import { focusOf, hasSponsorStrip, photoFor } from '../data/photoSlots';
 
 /**
  * Where she plays. The calm part of the page: four rows a planner can read in
  * one pass, each with a photograph from that kind of room. Copy is the same as
  * BookingLanes, which the market pages still use.
  */
-const rooms: { title: string; body: string; proof: string; cta: string; href: string; photo: PhotoKey; at?: string }[] = [
+const rooms: { title: string; body: string; proof: string; cta: string; href: string; photo: PhotoKey }[] = [
   {
     title: 'Clubs and festivals',
     body: 'A name that sells tickets and a set that earns the room. Open format with live turntablism, plus clips your promoter can run before the date.',
     proof: 'Audiences in the US, Brazil, France, the UK and South Africa',
     cta: 'See club and festival bookings',
     href: '/clubs-and-festivals',
-    photo: 'stage-wide',
-    /* Taller than its frame, so the sponsor strip along the bottom is cropped. */
-    at: '50% 0; --tall: 122%',
+    photo: photoFor('room-clubs'),
   },
   {
     title: 'Private events',
@@ -24,7 +23,7 @@ const rooms: { title: string; body: string; proof: string; cta: string; href: st
     proof: 'Championship routines, on request',
     cta: 'See private bookings',
     href: '/private-events',
-    photo: 'performance-wide',
+    photo: photoFor('room-private'),
   },
   {
     title: 'Corporate events',
@@ -32,7 +31,7 @@ const rooms: { title: string; body: string; proof: string; cta: string; href: st
     proof: 'MLSE, Government of Ontario, Fairmont Royal York',
     cta: 'See corporate bookings',
     href: '/corporate-events',
-    photo: 'dmc-canada-2026-mic',
+    photo: photoFor('room-corporate'),
   },
   {
     title: 'Brand partnerships',
@@ -40,10 +39,14 @@ const rooms: { title: string; body: string; proof: string; cta: string; href: st
     proof: 'NAMM and Pioneer DJ showcases',
     cta: 'See partnership formats',
     href: '/brand-partnerships',
-    photo: 'raptors905-purple',
-    at: '50% 24%',
+    photo: photoFor('room-brands'),
   },
 ];
+/* Taller than its frame, so a sponsor strip along the bottom is cropped. */
+const crop = (k: PhotoKey) => {
+  const at = focusOf(k);
+  return hasSponsorStrip(k) ? `--at:${at?.split(' ')[0] ?? '50%'} 0; --tall:122%` : at && `--at:${at}`;
+};
 ---
 
 <ul class="rooms">
@@ -56,7 +59,7 @@ const rooms: { title: string; body: string; proof: string; cta: string; href: st
           <p class="proof small">{r.proof}</p>
           <span class="tlink">{r.cta}</span>
         </div>
-        <div class="pic" style={r.at ? `--at:${r.at}` : undefined}>
+        <div class="pic" style={crop(r.photo)}>
           <Photo name={r.photo} zoom={false} widths={[480, 800, 1100]} sizes="(max-width: 820px) 90vw, 30vw" />
         </div>
       </a>

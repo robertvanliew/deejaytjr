@@ -28,8 +28,8 @@ export interface StoredFile {
 
 export class ConflictError extends Error {}
 
-async function gh(path: string, init: RequestInit = {}) {
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+async function gh(path: string, init: RequestInit = {}, area = 'contents/') {
+  const res = await fetch(`https://api.github.com/repos/${REPO}/${area}${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${TOKEN()}`,
@@ -46,9 +46,9 @@ async function gh(path: string, init: RequestInit = {}) {
 
 const root = process.cwd();
 
-export async function getFile(path: string): Promise<StoredFile | null> {
+export async function getFile(path: string, ref = BRANCH): Promise<StoredFile | null> {
   if (storeMode() === 'github') {
-    const res = await gh(`${path}?ref=${BRANCH}`, { cache: 'no-store' });
+    const res = await gh(`${path}?ref=${ref}`, { cache: 'no-store' });
     if (res.status === 404) return null;
     const j = (await res.json()) as { content: string; sha: string };
     return { path, text: Buffer.from(j.content, 'base64').toString('utf8'), sha: j.sha };
@@ -74,13 +74,14 @@ export async function listDir(dir: string): Promise<string[]> {
   throw new Error('The admin is not connected to the repository yet.');
 }
 
-export async function putFile(path: string, text: string, sha: string | undefined, message: string) {
+/** Text, or the raw bytes of a picture. */
+export async function putFile(path: string, body: string | Buffer, sha: string | undefined, message: string) {
   if (storeMode() === 'github') {
     await gh(path, {
       method: 'PUT',
       body: JSON.stringify({
         message,
-        content: Buffer.from(text, 'utf8').toString('base64'),
+        content: Buffer.from(body as string).toString('base64'),
         branch: BRANCH,
         ...(sha ? { sha } : {}),
         committer: { name: 'DEEJAY T-JR. site editor', email: 'mgmt@deejaytjr.com' },
@@ -88,8 +89,19 @@ export async function putFile(path: string, text: string, sha: string | undefine
     });
     return;
   }
-  if (storeMode() === 'local') return writeFile(join(root, path), text, 'utf8');
+  if (storeMode() === 'local') return writeFile(join(root, path), body);
   throw new Error('The admin is not connected to the repository yet.');
+}
+
+export interface Version { sha: string; when: string; what: string }
+
+/** The last saves of one file, newest first. Only the live site has a history to show. */
+export async function versions(path: string): Promise<Version[]> {
+  if (storeMode() !== 'github') return [];
+  const res = await gh(`?path=${encodeURIComponent(path)}&sha=${encodeURIComponent(BRANCH)}&per_page=10`, { cache: 'no-store' }, 'commits');
+  if (!res.ok) return [];
+  const list = (await res.json()) as { sha: string; commit: { message: string; committer: { date: string } } }[];
+  return list.map((c) => ({ sha: c.sha, when: c.commit.committer.date, what: c.commit.message.split('\n')[0]!.replace(/^Site editor: /, '') }));
 }
 
 export async function deleteFile(path: string, sha: string | undefined, message: string) {

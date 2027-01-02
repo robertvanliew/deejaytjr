@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import SectionHead from '../../components/SectionHead.astro';
@@ -58,7 +59,7 @@ const reach = [
     compact
     headline="Her crowd is already in <em>your</em> city."
     lede="The majority of her audience is outside Canada. If you are promoting a date in the United States, Brazil, France, the United Kingdom or South Africa, you are not introducing her — you are booking someone people there already follow."
-    photo="stage-wide"
+    photo={photoFor('international')}
     note="Travelling from Toronto Pearson."
   />
 

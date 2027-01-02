@@ -1,26 +1,33 @@
 ---
 import Photo from './Photo.astro';
 import { EVENT_TYPES } from '../data/site';
+import { focusOf, hasSponsorStrip, photoFor } from '../data/photoSlots';
+import { HOME_ORDER } from '../lib/homeSections';
 
 /**
- * Homepage opening. The photograph is the whole stage, cropped so her hands
- * stay clear of every piece of type, and the booking question sits directly
- * under it so it is on the first screen at every size.
+ * Homepage opening. The photograph fills the right of the stage so her face
+ * stays clear of the headline, and the booking question sits directly under
+ * it so it is on the first screen at every size.
  *
  * On load the picture arrives as three offset bands that lock into one frame:
  * three titles, one woman. The full photograph is already painted beneath
  * them, so the entrance never holds back the largest paint.
  */
+const photo = photoFor('home');
+const strip = hasSponsorStrip(photo);
+const at = focusOf(photo)?.split(' ');
 const WIDTHS = [720, 1100, 1600, 2200];
+/* The picture is cropped by height, so it is drawn wider than its box. */
+const SIZES = '(max-width: 820px) 110vw, 86vw';
 ---
 
 <section class="opening">
   <div class="stage">
-    <div class="shot">
-      <Photo name="three-peat-hero" zoom={false} priority widths={WIDTHS} sizes="100vw" class="frame" />
+    <div class:list={['shot', { strip }]} style={at && `--x:${at[0]}; --y:${at[1]}`}>
+      <Photo name={photo} zoom={false} priority widths={WIDTHS} sizes={SIZES} class="frame" />
       {[1, 2, 3].map((n) => (
         <div class={`band b${n}`} aria-hidden="true">
-          <Photo name="three-peat-hero" zoom={false} priority decorative widths={WIDTHS} sizes="100vw" class="frame" />
+          <Photo name={photo} zoom={false} priority decorative widths={WIDTHS} sizes={SIZES} class="frame" />
         </div>
       ))}
     </div>
@@ -31,7 +38,11 @@ const WIDTHS = [720, 1100, 1600, 2200];
         Three consecutive national titles and top nine at the World Finals. She plays clubs,
         festivals, private events and corporate rooms, worldwide.
       </p>
-      <a class="tlink" href="#three-peat">Play her winning routines</a>
+      {HOME_ORDER.includes('three-peat') ? (
+        <a class="tlink" href="#three-peat">Play her winning routines</a>
+      ) : (
+        <a class="tlink" href="/watch">Watch her play</a>
+      )}
     </div>
   </div>
 
@@ -64,23 +75,28 @@ const WIDTHS = [720, 1100, 1600, 2200];
     max-height: 1100px;
     display: flex;
     flex-direction: column;
-    background: #0b0b0b;
+    background: var(--ink);
   }
   .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; }
 
-  .shot, .band { position: absolute; inset: 0; }
+  .shot { position: absolute; inset: 0 0 0 auto; width: 68%; overflow: hidden; }
+  .band { position: absolute; inset: 0; }
   .shot :global(.frame) {
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
-    object-position: 60% 82%;
+    object-position: var(--x, 52%) var(--y, 30%);
   }
-  /* Darkens only the side the headline sits on; the light on her is untouched. */
+  /* Taller than its box and pinned to the top: the sponsor strip along the
+     bottom of these photographs always falls outside the frame. */
+  .shot.strip :global(.frame) { height: 116%; object-position: var(--x, 52%) 0; }
+  /* Fades only the side the headline sits on; the light on her is untouched. */
   .shot::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(11, 11, 11, .88) 0%, rgba(11, 11, 11, .74) 30%, transparent 49%);
+    background: linear-gradient(90deg, var(--ink) 0%, color-mix(in srgb, var(--ink) 72%, transparent) 18%, transparent 40%);
   }
 
   .band { animation: lock 1150ms var(--ease-out) both; }
@@ -143,7 +159,7 @@ const WIDTHS = [720, 1100, 1600, 2200];
     font-weight: 500;
     caret-color: var(--on-tan);
   }
-  .f option { background: #f2eee5; color: #17140f; }
+  .f option { background: var(--field-on-tan); color: var(--on-tan); }
   .f input::placeholder { color: var(--on-tan-soft); opacity: 1; }
   .f :is(select, input):is(:focus-visible, :focus-within) { outline: 2px solid var(--on-tan); outline-offset: 3px; }
   .f select {
@@ -154,19 +170,22 @@ const WIDTHS = [720, 1100, 1600, 2200];
   .ask .btn {
     background: var(--on-tan);
     border-color: var(--on-tan);
-    color: #f2ede2;
+    color: var(--field-on-tan);
     margin: 14px 0 14px 20px;
     padding-inline: 32px;
   }
   .ask .btn:hover { background: var(--on-tan-strong); border-color: var(--on-tan-strong); }
   .ask .btn:focus-visible { outline-color: var(--on-tan); }
 
+  /* On a fractional pixel the picture's edge would show through the fade as a hairline. */
+  @media (min-width: 821px) {
+    .shot :global(.frame) { clip-path: inset(0 0 0 2px); }
+  }
   @media (max-width: 820px) {
     .opening { height: auto; max-height: none; }
     .stage { display: block; overflow: visible; }
-    .shot { position: relative; inset: auto; height: min(44svh, 96vw); overflow: hidden; }
-    .shot :global(.frame) { object-position: 57% 100%; }
-    .shot::after { background: linear-gradient(0deg, #0b0b0b 0%, transparent 26%); }
+    .shot { position: relative; inset: auto; width: 100%; height: min(44svh, 96vw); }
+    .shot::after { background: linear-gradient(0deg, var(--ink) 0%, transparent 26%); }
     .copy { padding-block: 4px 22px; margin-top: -14px; }
     h1 { font-size: clamp(34px, 10.4vw, 64px); line-height: .98; }
     .wide { display: none; }

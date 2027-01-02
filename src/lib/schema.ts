@@ -295,6 +295,7 @@ export function breadcrumbNode(trail: { name: string; path: string }[]) {
   };
 }
 
-export function graph(nodes: object[]) {
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes });
+/** Optional nodes, such as a video that has no date yet, arrive as null and are left out. */
+export function graph(nodes: (object | null)[]) {
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes.filter(Boolean) });
 }

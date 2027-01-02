@@ -16,6 +16,7 @@ import Faq from '../components/Faq.astro';
 import AvailabilityForm from '../components/AvailabilityForm.astro';
 import { HOME_FAQ } from '../data/faqs';
 import { faqNode } from '../lib/schema';
+import { HOME_ORDER } from '../lib/homeSections';
 
 const audience = [
   { figure: 'United States', label: 'Houston, Dallas, Austin, New York, Los Angeles and Chicago' },
@@ -29,92 +30,108 @@ const audience = [
   title="DEEJAY T-JR. | Three-Time DMC Champion DJ, Toronto"
   description="DEEJAY T-JR., three-time DMC champion turntablist and the only woman to win three DMC Canada titles in a row. Clubs, festivals, private and corporate events."
   path="/"
-  schema={[faqNode(HOME_FAQ)]}
+  schema={HOME_ORDER.includes('faq') ? [faqNode(HOME_FAQ)] : []}
 >
   <HomeHero />
-  <ThreePeat />
-  <CredentialsStrip />
-  <ClientMarks />
 
-  <section class="section tan" id="book">
-    <div class="wrap">
-      <SectionHead
-        title="Any DJ can play the hits.<br>A champion makes it the night people talk about."
-        lede="Four ways she gets booked. Each one is a different room, a different brief and a different set."
-      />
-      <HomeRooms />
-      <p class="small homelinks">
-        <a class="tlink" href="/corporate-events/holiday-parties">Holiday parties, booking now <span class="arw" aria-hidden="true">→</span></a>
-        <a class="tlink" href="/canada">Dates across Canada <span class="arw" aria-hidden="true">→</span></a>
-        <a class="tlink" href="/female-dj-toronto">Toronto&rsquo;s most decorated DJ <span class="arw" aria-hidden="true">→</span></a>
-      </p>
-    </div>
-  </section>
-
-  <PhotoMarquee height="clamp(220px, 27vw, 400px)" duration={80} />
-  <p class="wrap allphotos"><a class="tlink" href="/photos">All photographs, with the story behind each one</a></p>
-
-  <section class="section panel" id="story">
-    <div class="wrap">
-      <Story />
-    </div>
-  </section>
-
-  <section class="section" id="how">
-    <div class="wrap">
-      <SectionHead
-        title="Booking takes three steps."
-        lede="No marketplace, no calendar app, no bidding. You talk to us and you get an answer."
-      />
-      <Steps />
-    </div>
-  </section>
-
-  <section class="section tight" id="watch">
-    <div class="wrap">
-      <SectionHead
-        title="See what a champion brings to a room."
-        lede="Event footage and championship routines. The battles are the credential; the events are the job."
-      />
-      <VideoGrid limit={3} exclude="interview" />
-      <p style="margin-top:36px">
-        <a class="tlink" href="/watch">All video: events, battles and interviews <span class="arw" aria-hidden="true">→</span></a>
-      </p>
-    </div>
-  </section>
-
-  <section class="section panel" id="international">
-    <div class="wrap">
-      <SectionHead
-        title="Bookable <em>worldwide</em>."
-        lede="Her audience is mostly outside Canada. If you are promoting a date in the US, Brazil, France, the UK or South Africa, she already has a crowd there."
-      />
-      <Kpi items={audience} onPanel />
-      <p style="margin-top:36px">
-        <a class="tlink" href="/international">International bookings and travel <span class="arw" aria-hidden="true">→</span></a>
-      </p>
-    </div>
-  </section>
-
-  <section class="section tight" id="press">
-    <div class="wrap">
-      <SectionHead
-        title="On the record."
-        lede="Coverage, results and everything an agency or a planner needs to write you up."
-      />
-      <PressCarousel />
-    </div>
-  </section>
-
-  <section class="section" id="faq">
-    <div class="wrap">
-      <SectionHead
-        title="Questions planners ask first."
-        lede="If yours is not here, ask it in the form below and it will be answered by a person."
-      />
-      <Faq items={HOME_FAQ} />
-    </div>
-  </section>
+  {/* The order, and what shows, is set in /admin/home. */}
+  {HOME_ORDER.map((key) => (
+    <>
+      {key === 'three-peat' && <ThreePeat />}
+      {key === 'results' && <CredentialsStrip />}
+      {key === 'clients' && <ClientMarks />}
+      {key === 'rooms' && (
+        <section class="section tan" id="book">
+          <div class="wrap">
+            <SectionHead
+              title="Any DJ can play the hits.<br>A champion makes it the night people talk about."
+              lede="Four ways she gets booked. Each one is a different room, a different brief and a different set."
+            />
+            <HomeRooms />
+            <p class="small homelinks">
+              <a class="tlink" href="/corporate-events/holiday-parties">Holiday parties, booking now <span class="arw" aria-hidden="true">→</span></a>
+              <a class="tlink" href="/canada">Dates across Canada <span class="arw" aria-hidden="true">→</span></a>
+              <a class="tlink" href="/female-dj-toronto">Toronto&rsquo;s most decorated DJ <span class="arw" aria-hidden="true">→</span></a>
+            </p>
+          </div>
+        </section>
+      )}
+      {key === 'strip' && (
+        <>
+          <PhotoMarquee height="clamp(220px, 27vw, 400px)" duration={80} />
+          <p class="wrap allphotos"><a class="tlink" href="/photos">All photographs, with the story behind each one</a></p>
+        </>
+      )}
+      {key === 'story' && (
+        <section class="section panel" id="story">
+          <div class="wrap">
+            <Story />
+          </div>
+        </section>
+      )}
+      {key === 'steps' && (
+        <section class="section" id="how">
+          <div class="wrap">
+            <SectionHead
+              title="Booking takes three steps."
+              lede="No marketplace, no calendar app, no bidding. You talk to us and you get an answer."
+            />
+            <Steps />
+          </div>
+        </section>
+      )}
+      {key === 'watch' && (
+        <section class="section tight" id="watch">
+          <div class="wrap">
+            <SectionHead
+              title="See what a champion brings to a room."
+              lede="Event footage and championship routines. The battles are the credential; the events are the job."
+            />
+            <VideoGrid limit={3} exclude="interview" />
+            <p style="margin-top:36px">
+              <a class="tlink" href="/watch">All video: events, battles and interviews <span class="arw" aria-hidden="true">→</span></a>
+            </p>
+          </div>
+        </section>
+      )}
+      {key === 'international' && (
+        <section class="section panel" id="international">
+          <div class="wrap">
+            <SectionHead
+              title="Bookable <em>worldwide</em>."
+              lede="Her audience is mostly outside Canada. If you are promoting a date in the US, Brazil, France, the UK or South Africa, she already has a crowd there."
+            />
+            <Kpi items={audience} onPanel />
+            <p style="margin-top:36px">
+              <a class="tlink" href="/international">International bookings and travel <span class="arw" aria-hidden="true">→</span></a>
+            </p>
+          </div>
+        </section>
+      )}
+      {key === 'press' && (
+        <section class="section tight" id="press">
+          <div class="wrap">
+            <SectionHead
+              title="On the record."
+              lede="Coverage, results and everything an agency or a planner needs to write you up."
+            />
+            <PressCarousel />
+          </div>
+        </section>
+      )}
+      {key === 'faq' && (
+        <section class="section" id="faq">
+          <div class="wrap">
+            <SectionHead
+              title="Questions planners ask first."
+              lede="If yours is not here, ask it in the form below and it will be answered by a person."
+            />
+            <Faq items={HOME_FAQ} />
+          </div>
+        </section>
+      )}
+    </>
+  ))}
 
   <AvailabilityForm tan />
 </Base>

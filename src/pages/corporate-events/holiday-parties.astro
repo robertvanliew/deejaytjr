@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import Service from '../../layouts/Service.astro';
 import { getEntry } from 'astro:content';
 import SectionHead from '../../components/SectionHead.astro';
@@ -98,7 +99,7 @@ const FAQ: FaqItem[] = [
   parents={[{ name: 'Corporate event DJ', path: '/corporate-events' }]}
   headline="Holiday party DJ, <em>three-time DMC champion</em>."
   lede="Company holiday and Christmas parties in Toronto, the GTA and across Canada. Dinner at conversation level, speeches on cue, then a floor your team will talk about in January. She has played for MLSE, the Government of Ontario and the Fairmont Royal York."
-  heroPhoto="performance-wide"
+  heroPhoto={photoFor('holiday')}
   proof={[
     { stat: 'DMC Canada Champion', detail: '2022, 2023 and 2024: the only woman to win three in a row' },
     { stat: 'MLSE', detail: 'Arena and hospitality events' },

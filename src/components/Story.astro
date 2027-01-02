@@ -1,12 +1,13 @@
 ---
 import Photo from './Photo.astro';
+import { photoFor } from '../data/photoSlots';
 import { YEARS } from '../data/site';
 ---
 
 <div class="story">
   <div class="story-media">
     <Photo
-      name="portrait-decks"
+      name={photoFor('story')}
       widths={[400, 620, 900]}
       sizes="(max-width: 820px) 90vw, 34vw"
       class="story-img"

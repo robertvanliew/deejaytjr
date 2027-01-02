@@ -186,7 +186,7 @@ export function createVinyl(canvas: HTMLCanvasElement, signature: string, onRead
       c.fillRect(0, 0, w, h);
       g.drawImage(t, 512 - w / 2, 300 - h / 2 + 10);
     }
-    g.fillStyle = '#d5c9b1';
+    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--tan-band').trim() || '#d5c9b1';
     g.textAlign = 'center';
     g.font = '650 132px "TJR Display", Arial, sans-serif';
     g.fillText(year, 512, 790);

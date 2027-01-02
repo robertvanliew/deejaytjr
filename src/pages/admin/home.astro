@@ -1,0 +1,77 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import Versions from '../../components/admin/Versions.astro';
+import { settingsPage } from '../../lib/admin/settings';
+import { cleanHome, DEFAULT_HOME, HOME_SECTIONS } from '../../lib/homeSections';
+
+/** The order of the homepage, and which sections show. */
+export const prerender = false;
+const page = await settingsPage(Astro, { path: 'src/data/editable/home.json', name: 'homepage layout', original: DEFAULT_HOME, clean: cleanHome });
+if (page instanceof Response) return page;
+const label = Object.fromEntries(HOME_SECTIONS.map((s) => [s.key, s.label]));
+---
+
+<Admin title="Homepage layout" signedIn>
+  <p class="crumbs small"><a href="/admin">← All sections</a></p>
+  <h1>Homepage layout</h1>
+  <p class="intro">Move a section with the arrows, or untick it to hide it. The photo with your headline always comes first and the booking form always comes last.</p>
+  {page.notice && <p class="notice" role="status">{page.notice}</p>}
+  {page.problem && <p class="notice bad" role="alert">{page.problem}</p>}
+
+  <form method="post" data-editor data-state={JSON.stringify(page.value)}>
+    <input type="hidden" name="action" value="save" />
+    <input type="hidden" name="data" />
+    <p class="fixed">Headline photo and booking bar</p>
+    <ol>
+      {page.value.order.map((k) => (
+        <li data-key={k}>
+          <label class="check"><input type="checkbox" checked={!page.value.hidden.includes(k)} /><span>{label[k]}</span></label>
+          <span class="move">
+            <button class="quiet" type="button" data-by="-1" aria-label={`Move up: ${label[k]}`}>↑</button>
+            <button class="quiet" type="button" data-by="1" aria-label={`Move down: ${label[k]}`}>↓</button>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p class="fixed">Booking form</p>
+    <div class="savebar"><button class="btn" type="submit">Save layout</button><p class="small muted" data-status role="status"></p></div>
+  </form>
+  <Versions history={page.history} />
+</Admin>
+
+<style>
+  ol { list-style: none; border-top: 1px solid var(--hairline); }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+  li:has(input:not(:checked)) label span { color: var(--muted); text-decoration: line-through; }
+  .move { display: flex; gap: 8px; flex: none; }
+  .fixed { color: var(--muted); padding: 14px 0; font-size: 15px; }
+</style>
+
+<script>
+  import { editor } from '../../lib/admin/editor';
+  const form = document.querySelector<HTMLFormElement>('form[data-editor]')!;
+  const state = JSON.parse(form.dataset.state!) as { order: string[]; hidden: string[] };
+  const ui = editor(state);
+  const list = form.querySelector('ol')!;
+  const sync = () => {
+    const rows = [...list.children] as HTMLElement[];
+    state.order = rows.map((r) => r.dataset.key!);
+    state.hidden = rows.filter((r) => !r.querySelector('input')!.checked).map((r) => r.dataset.key!);
+    rows.forEach((r, i) => {
+      r.querySelector<HTMLButtonElement>('[data-by="-1"]')!.disabled = i === 0;
+      r.querySelector<HTMLButtonElement>('[data-by="1"]')!.disabled = i === rows.length - 1;
+    });
+    ui.changed();
+  };
+  list.addEventListener('change', sync);
+  list.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-by]');
+    if (!b) return;
+    const row = b.closest('li')!;
+    if (b.dataset.by === '-1') row.previousElementSibling?.before(row);
+    else row.nextElementSibling?.after(row);
+    sync();
+    (b.disabled ? row.querySelector<HTMLButtonElement>('button:not(:disabled)') : b)?.focus();
+  });
+  sync();
+</script>

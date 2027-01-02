@@ -101,14 +101,15 @@ const href = `https://www.youtube.com/watch?v=${r.id}`;
 </section>
 
 <style>
-  /* The wall she films against: pale, a little warm, light from one side. */
+  /* Her own dark and sand, with one soft light behind the record so the clear
+     vinyl still has an edge. */
   .peat {
-    --ground: #dddbd6;
-    --text: #131211;
-    --soft: #4b4843;
-    --line: rgba(19, 18, 17, .16);
+    --ground: var(--ink);
+    --text: var(--bone);
+    --soft: var(--body);
+    --line: var(--hairline);
     color: var(--text);
-    background: radial-gradient(110% 90% at 22% 8%, #f0eeea 0%, var(--ground) 52%, #cbc8c2 100%);
+    background: radial-gradient(60% 70% at 26% 62%, color-mix(in srgb, var(--tan) 20%, var(--ink)) 0%, var(--ground) 100%);
     padding-block: clamp(64px, 8vw, 120px) clamp(64px, 8vw, 116px);
     overflow: hidden;
   }
@@ -131,6 +132,7 @@ const href = `https://www.youtube.com/watch?v=${r.id}`;
   }
   .top p { font-size: var(--lede); line-height: 1.5; color: var(--soft); max-width: 24em; text-wrap: pretty; }
   h2 span { display: block; }
+  h2 span:last-child { color: var(--tan); }
   h2 span:nth-child(1) { font-stretch: 75%; }
   h2 span:nth-child(2) { font-stretch: 100%; }
   h2 span:nth-child(3) { font-stretch: 125%; }
@@ -206,11 +208,11 @@ const href = `https://www.youtube.com/watch?v=${r.id}`;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: var(--text);
-    color: #f2ede2;
+    background: var(--tan);
+    color: var(--on-tan);
     transition: background var(--t-hover) var(--ease-out), transform var(--t-press) var(--ease-out);
   }
-  .playbtn:hover { background: #3a342b; }
+  .playbtn:hover { background: var(--tan-lift); }
   .playbtn:active { transform: scale(.95); }
   .i-pause, .peat[data-playing] .i-play { display: none; }
   .peat[data-playing] .i-pause { display: inline; }
@@ -246,7 +248,7 @@ const href = `https://www.youtube.com/watch?v=${r.id}`;
   .year[aria-pressed='true'] { flex-grow: 1.7; color: var(--text); }
   .year[aria-pressed='true'] b { font-stretch: 125%; }
 
-  .note { font-size: 14px; color: #7d2b20; margin-top: 12px; }
+  .note { font-size: 14px; color: #e6a08e; margin-top: 12px; }
   .note:empty { display: none; }
   .peat[data-loading] .note { color: var(--soft); }
   .out { margin-top: 18px !important; font-size: 15px; color: var(--soft); }

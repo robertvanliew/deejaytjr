@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../data/photoSlots';
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
@@ -72,7 +73,7 @@ const schema = [
     compact
     headline="Three-time national champion. Toronto&rsquo;s most decorated <em>DJ</em>."
     lede="DEEJAY T-JR. won the DMC Canadian DJ Championship in 2022, 2023 and 2024, the first woman ever to take three in a row. The record is the credential; the booking is the room."
-    photo="hero-decks"
+    photo={photoFor('toronto')}
     primary={{ label: 'Check her availability', href: '#availability' }}
     secondary={{ label: 'Watch her play', href: '#footage' }}
   />

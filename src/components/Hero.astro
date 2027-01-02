@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import Slot from './Slot.astro';
 import Photo from './Photo.astro';
 import { PHOTOS, type PhotoKey } from '../data/photos';
+import { focusOf } from '../data/photoSlots';
 
 export interface Props {
   /** Seal is the three-peat mark. Omit on pages where it would repeat. */
@@ -82,6 +83,7 @@ const laterFrames = await Promise.all(
 <section class={`hero${compact ? ' compact' : ''}`}>
   <div
     class="hero-photo"
+    style={frames.length === 1 && focusOf(frames[0]!) ? `--at:${focusOf(frames[0]!)}` : undefined}
     data-dwell={frames.length > 1 ? dwell : undefined}
     role={frames.length ? 'img' : undefined}
     aria-label={frames.length ? 'DEEJAY T-JR. performing.' : undefined}
@@ -206,7 +208,7 @@ const laterFrames = await Promise.all(
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 58% 38%;
+    object-position: var(--at, 58% 38%);
     aspect-ratio: auto !important;
     border: 0;
     /* Hidden frames are wiped away to the right; the visible one is open.

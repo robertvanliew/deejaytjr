@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../data/photoSlots';
 import Base from '../../layouts/Base.astro';
 import { REGIONS } from '../../data/regions';
 import Hero from '../../components/Hero.astro';
@@ -99,7 +100,7 @@ const schema = [
     compact
     headline="Canada’s champion, <em>coast to coast</em>."
     lede="Three consecutive DMC Canada titles, won at home. Based in Toronto and booked across the country for clubs and festivals, private events, brand stages and corporate rooms."
-    photo="dmc-2024-booth"
+    photo={photoFor('canada')}
     note="Quoted in Canadian dollars plus HST."
     primary={{ label: 'Check your date', href: '#availability' }}
   />

@@ -1,0 +1,177 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import Fields from '../../../components/admin/Fields.astro';
+import { PHOTOS } from '../../../data/photos';
+import { readForm, slugify, type Field, type Section } from '../../../lib/admin/sections';
+import { isSignedIn, sameOrigin } from '../../../lib/admin/auth';
+import { ConflictError, deleteFile, getFile, putFile, toJson } from '../../../lib/admin/store';
+import { jpegSize, pictureOf, readUploads, UPLOADS, type Upload } from '../../../lib/admin/uploads';
+
+/**
+ * Add a photo, or edit one that was added here. A description is required:
+ * it is what Google and screen readers use in place of the picture.
+ */
+export const prerender = false;
+if (!isSignedIn(Astro.cookies)) return Astro.redirect('/admin', 303);
+
+const fields: Field[] = [
+  { key: 'title', type: 'text', label: 'Short title', help: 'Shown under the photo, e.g. “Closing set at Rebel”.', required: true },
+  { key: 'alt', type: 'textarea', label: 'Describe the photo in one sentence', help: 'Who, doing what, where and when. Google reads this. For example: “DEEJAY T-JR. plays turntables for a full dance floor at Rebel in Toronto, 2026.”', required: true },
+  { key: 'credit', type: 'text', label: 'Photographer’s name', help: 'Shown with the photo and saved inside the file. Leave empty if you took it yourself.' },
+  { key: 'place', type: 'text', label: 'Place (optional)', help: 'e.g. Toronto, Canada' },
+  { key: 'year', type: 'text', label: 'Year (optional)', pattern: /^\d{4}$/, patternMessage: 'Four digits, e.g. 2026' },
+  { key: 'note', type: 'textarea', label: 'The story behind it (optional)', help: 'One or two sentences, shown when someone opens the photo.' },
+];
+const sec = { key: 'photos', noun: 'photo', fields } as Section;
+const key = Astro.url.searchParams.get('key');
+const isNew = key === null;
+
+let values: Record<string, unknown> = {};
+let errors: Record<string, string> = {};
+let fileError = '';
+let problem = '';
+try {
+  const { file, items } = await readUploads();
+  const at = items.findIndex((u) => u.key === key);
+  if (!isNew && at < 0) return Astro.redirect('/admin/photos', 303);
+  if (!isNew) values = { ...items[at] };
+
+  if (Astro.request.method === 'POST') {
+    if (!sameOrigin(Astro.request, Astro.url)) return new Response('Forbidden', { status: 403 });
+    const form = await Astro.request.formData();
+    if (form.get('action') === 'delete' && !isNew) {
+      if (form.get('confirm') !== 'on') problem = 'Tick the box to confirm you want to remove it.';
+      else {
+        const [gone] = items.splice(at, 1);
+        /* The line first: a picture without one is ignored, the reverse is not worth risking. */
+        await putFile(UPLOADS, toJson({ items }), file?.sha, `Site editor: remove photo: ${gone!.title}`);
+        const pic = await getFile(pictureOf(gone!.key));
+        if (pic) await deleteFile(pictureOf(gone!.key), pic.sha, `Site editor: remove photo file: ${gone!.title}`);
+        return Astro.redirect(`/admin/photos?removed=${encodeURIComponent(gone!.title)}`, 303);
+      }
+    } else {
+      const r = readForm(sec, form, {});
+      values = r.data;
+      errors = r.errors;
+      const { title = '', alt = '' } = r.data as unknown as Upload;
+      if (title.length > 70) errors.title = 'Keep it under 70 characters.';
+      if (alt && (alt.length < 25 || alt.length > 250)) errors.alt = 'One full sentence, between 25 and 250 characters.';
+
+      let picture: Buffer | undefined;
+      if (isNew) {
+        const f = form.get('file');
+        picture = f instanceof File && f.size ? Buffer.from(await f.arrayBuffer()) : undefined;
+        const size = picture && jpegSize(picture);
+        if (!picture) fileError = 'Choose a photo.';
+        else if (!size) fileError = 'That file could not be read as a photo. Try exporting it as a JPG.';
+        else if (Math.max(size.width, size.height) < 1200) fileError = `That photo is too small (${size.width} × ${size.height}) and would look blurry. Use one at least 1,200 pixels on its longest side.`;
+        if (form.get('rights') !== 'on') errors.rights = 'Needed before the photo can go on the site.';
+      }
+      if (Object.keys(errors).length || fileError) problem = 'Some fields need a fix before this can be saved.' + (isNew ? ' Choose the photo again too.' : '');
+      else if (isNew) {
+        const base = slugify(title);
+        const taken = (k: string) => k in PHOTOS || k === 'record' || items.some((u) => u.key === k);
+        let k = base;
+        for (let n = 2; taken(k); n++) k = `${base}-${n}`;
+        const stray = await getFile(pictureOf(k));
+        await putFile(pictureOf(k), picture!, stray?.sha, `Site editor: add photo file: ${title}`);
+        await putFile(UPLOADS, toJson({ items: [{ key: k, ...r.data }, ...items] }), file?.sha, `Site editor: add photo: ${title}`);
+        return Astro.redirect(`/admin/photos?added=${encodeURIComponent(title)}`, 303);
+      } else {
+        items[at] = { key: key!, ...(r.data as unknown as Omit<Upload, 'key'>) };
+        await putFile(UPLOADS, toJson({ items }), file?.sha, `Site editor: update photo: ${title}`);
+        return Astro.redirect('/admin/photos?saved=1', 303);
+      }
+    }
+  }
+} catch (e) {
+  console.error(e);
+  problem = e instanceof ConflictError ? 'Someone else saved a change here a moment ago. Load this page again and redo yours.' : 'Something went wrong. Try again in a minute.';
+}
+---
+
+<Admin title={isNew ? 'Add a photo' : 'Edit photo'} signedIn>
+  <p class="crumbs small"><a href="/admin/photos">← Photos</a></p>
+  <h1>{isNew ? 'Add a photo' : 'Edit photo'}</h1>
+  <p class="intro">{isNew ? 'It joins your Photos page, and you can then use it anywhere on the site.' : String(values.title ?? '')}</p>
+  {problem && <p class="notice bad" role="alert">{problem}</p>}
+
+  <form method="post" enctype="multipart/form-data" novalidate data-photo-form>
+    <input type="hidden" name="action" value="save" />
+    {isNew && (
+      <div class="field">
+        <label class="l" for="file">Photo *</label>
+        <input id="file" name="file" type="file" accept="image/*" />
+        <span class="help">Big photos are made smaller for you, and the location saved by your phone is removed.</span>
+        <span class="err" data-file-error role="alert">{fileError}</span>
+        <img data-preview alt="" hidden />
+      </div>
+    )}
+    <Fields fields={fields} values={values} errors={errors} />
+    {isNew && (
+      <div class="field">
+        <label class="check"><input type="checkbox" name="rights" /><span>I took this photo, or the photographer has said I can use it.</span></label>
+        {errors.rights && <span class="err">{errors.rights}</span>}
+      </div>
+    )}
+    <div class="actions"><button class="btn" type="submit">{isNew ? 'Add photo' : 'Save'}</button><a class="small muted" href="/admin/photos">Cancel</a></div>
+  </form>
+
+  {!isNew && (
+    <form method="post" class="danger">
+      <input type="hidden" name="action" value="delete" />
+      <label class="check small"><input type="checkbox" name="confirm" /><span>Yes, remove this photo from the site.</span></label>
+      <p style="margin-top:14px"><button type="submit">Remove</button></p>
+    </form>
+  )}
+</Admin>
+
+<style>
+  input[type='file'] { color: var(--body); font: inherit; }
+  img { max-width: 360px; max-height: 300px; margin-top: 10px; }
+</style>
+
+<script>
+  /* Shrinks the photo here, in the browser: uploads stay small enough for the
+     server, and redrawing it drops hidden data such as GPS position. */
+  const input = document.querySelector<HTMLInputElement>('#file');
+  const form = document.querySelector<HTMLFormElement>('[data-photo-form]')!;
+  const send = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  const MAX = 2600, LIMIT = 3_600_000;
+
+  input?.addEventListener('change', async () => {
+    const error = form.querySelector<HTMLElement>('[data-file-error]')!;
+    const preview = form.querySelector<HTMLImageElement>('[data-preview]')!;
+    const f = input.files?.[0];
+    error.textContent = '';
+    preview.hidden = true;
+    if (!f) return;
+    send.disabled = true;
+    try {
+      const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+      if (Math.max(bmp.width, bmp.height) < 1200) throw new Error(`That photo is too small (${bmp.width} × ${bmp.height}) and would look blurry. Use one at least 1,200 pixels on its longest side.`);
+      const k = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k);
+      c.height = Math.round(bmp.height * k);
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      let blob: Blob | null = null;
+      for (let q = 0.88; q > 0.5 && (!blob || blob.size > LIMIT); q -= 0.08) blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      if (!blob || blob.size > LIMIT) throw new Error('That photo is too big. Try a smaller copy.');
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+      input.files = dt.files;
+      preview.src = URL.createObjectURL(blob);
+      preview.hidden = false;
+    } catch (e) {
+      input.value = '';
+      error.textContent = e instanceof Error && e.message.startsWith('That photo') ? e.message : 'This browser cannot open that file. Try exporting it as a JPG.';
+    }
+    send.disabled = false;
+  });
+  form.addEventListener('submit', () => setTimeout(() => { send.disabled = true; send.textContent = 'Saving…'; }));
+</script>

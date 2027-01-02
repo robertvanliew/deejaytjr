@@ -1,4 +1,5 @@
 ---
+import { photoFor } from '../../../data/photoSlots';
 import Base from '../../../layouts/Base.astro';
 import Hero from '../../../components/Hero.astro';
 import SectionHead from '../../../components/SectionHead.astro';
@@ -83,7 +84,7 @@ const schema = [
     compact
     headline="DJ at the <em>Fairmont Royal York</em>."
     lede="She has already played the Royal York: a ballroom event in 2023. For galas, holiday parties and awards nights in Toronto’s grand hotel, a three-time DMC champion who knows the room."
-    photo="stage-crowd"
+    photo={photoFor('royal-york')}
     note="100 Front Street West, Toronto, across from Union Station."
     primary={{ label: 'Check your date', href: '#availability' }}
   />

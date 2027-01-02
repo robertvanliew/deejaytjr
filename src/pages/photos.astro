@@ -6,6 +6,7 @@ import AvailabilityForm from '../components/AvailabilityForm.astro';
 import { PHOTOS, creditFor } from '../data/photos';
 import { NOTES } from '../data/photoNotes';
 import { PHOTO_SETS } from '../data/photoSets';
+import { hasSponsorStrip, photoFor } from '../data/photoSlots';
 import { SITE } from '../data/site';
 import { breadcrumbNode, imageNode } from '../lib/schema';
 
@@ -35,7 +36,8 @@ const nodes = await Promise.all(
     });
   })
 );
-const og = await getImage({ src: PHOTOS['three-peat-hero'].src, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
+const cover = photoFor('home');
+const og = await getImage({ src: PHOTOS[cover].src, width: 1200, height: 630, fit: 'cover', position: hasSponsorStrip(cover) ? 'top' : 'attention', format: 'jpg' });
 ---
 
 <Base

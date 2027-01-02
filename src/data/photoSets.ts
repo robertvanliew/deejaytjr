@@ -1,7 +1,11 @@
-import type { PhotoKey } from './photos';
+import { ADDED, type PhotoKey } from './photos';
+import { isHidden } from './photoSlots';
 
 /** Chapters of /photos, strongest credential first. Also feeds the image sitemap. */
-export const PHOTO_SETS: { id: string; title: string; lede: string; photos: PhotoKey[] }[] = [
+interface PhotoSet { id: string; title: string; lede: string; photos: PhotoKey[] }
+
+const SETS: PhotoSet[] = [
+  { id: 'new', title: 'New photos', lede: 'The latest pictures of DEEJAY T-JR.', photos: ADDED },
   {
     id: 'dmc-world-finals-paris-2024',
     title: 'DMC World Finals, Paris, 2024',
@@ -45,3 +49,6 @@ export const PHOTO_SETS: { id: string; title: string; lede: string; photos: Phot
     photos: ['goldie-2019', 'early-set', 'portrait-vertical', 'portrait-studio'],
   },
 ];
+
+/** Without the photos hidden in /admin/photos, or any chapter that leaves empty. */
+export const PHOTO_SETS = SETS.map((s) => ({ ...s, photos: s.photos.filter((k) => !isHidden(k)) })).filter((s) => s.photos.length);
